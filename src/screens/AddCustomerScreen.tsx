@@ -9,16 +9,18 @@ import {
   Title,
   TextInput,
   Button,
-  useTheme,
+  
   ActivityIndicator,
 } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { showMessage } from 'react-native-flash-message';
 import apiService, { Customer } from '../services/api';
 import Header from '../components/Header';
+import { useTheme } from '../contexts/ThemeContext';
 
 const AddCustomerScreen = () => {
   const [loading, setLoading] = useState(false);
+  const { colors } = useTheme();
   const [formData, setFormData] = useState({
     ename: '',
     uname: '',
@@ -26,7 +28,8 @@ const AddCustomerScreen = () => {
     number: '',
     trn: '',
   });
-  const theme = useTheme();
+  // Using custom color utility instead of react-native-paper theme
+  
   const navigation = useNavigation();
 
   const handleSubmit = async () => {
@@ -60,6 +63,8 @@ const AddCustomerScreen = () => {
       setLoading(false);
     }
   };
+
+  const styles = createStyles(colors);
 
   return (
     <View style={styles.container}>
@@ -132,10 +137,10 @@ const AddCustomerScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.background,
   },
   scrollView: {
     flex: 1,
@@ -149,14 +154,18 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: 'bold',
+    color: colors.onSurface,
   },
   card: {
     marginBottom: 16,
     elevation: 2,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.outline,
   },
   input: {
     marginBottom: 16,
-    backgroundColor: 'white',
+    backgroundColor: colors.surface,
   },
   button: {
     marginTop: 8,

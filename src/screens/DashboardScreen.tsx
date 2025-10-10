@@ -30,7 +30,8 @@ const DashboardScreen = () => {
   const [dateRange, setDateRange] = useState('7days');
   const [outstandingCustomers, setOutstandingCustomers] = useState<any[]>([]);
   const [salesTrendData, setSalesTrendData] = useState<any[]>([]);
-  const { theme: paperTheme, colors } = useTheme();
+  const { colors } = useTheme();
+
 
   useEffect(() => {
     fetchDashboardData();
@@ -62,7 +63,7 @@ const DashboardScreen = () => {
         apiService.getSalesStatistics(),
         apiService.getCustomerOutstanding({
           page: 1,
-          limit: 5,
+          limit: 3,
           sortBy: 'totalOutstanding',
           sortOrder: 'desc'
         }),
@@ -192,25 +193,25 @@ const DashboardScreen = () => {
       name: 'Paid',
       population: stats?.paidCount || stats?.paid || 0,
       color: colors.success,
-      legendFontColor: colors.textSecondary,
+      legendFontColor: colors.onSurfaceVariant,
     },
     {
       name: 'Unpaid',
       population: stats?.unpaidCount || stats?.unpaid || 0,
       color: colors.info,
-      legendFontColor: colors.textSecondary,
+      legendFontColor: colors.onSurfaceVariant,
     },
     {
       name: 'Partially Paid',
       population: stats?.partiallyPaidCount || stats?.partially_paid || stats?.partial || 0,
       color: colors.warning,
-      legendFontColor: colors.textSecondary,
+      legendFontColor: colors.onSurfaceVariant,
     },
     {
       name: 'Overdue',
       population: stats?.overdueCount || stats?.overdue || 0,
       color: colors.error,
-      legendFontColor: colors.textSecondary,
+      legendFontColor: colors.onSurfaceVariant,
     },
   ];
 
@@ -230,7 +231,13 @@ const DashboardScreen = () => {
               <Chip
                 mode={dateRange === '7days' ? 'flat' : 'outlined'}
                 onPress={() => setDateRange('7days')}
-                style={styles.dateChip}
+                style={[
+                  styles.dateChip,
+                  dateRange === '7days' ? styles.dateChipSelected : styles.dateChipUnselected
+                ]}
+                textStyle={[
+                  dateRange === '7days' ? styles.dateChipTextSelected : styles.dateChipTextUnselected
+                ]}
                 selected={dateRange === '7days'}
               >
                 Last 7 Days
@@ -238,7 +245,13 @@ const DashboardScreen = () => {
               <Chip
                 mode={dateRange === '1month' ? 'flat' : 'outlined'}
                 onPress={() => setDateRange('1month')}
-                style={styles.dateChip}
+                style={[
+                  styles.dateChip,
+                  dateRange === '1month' ? styles.dateChipSelected : styles.dateChipUnselected
+                ]}
+                textStyle={[
+                  dateRange === '1month' ? styles.dateChipTextSelected : styles.dateChipTextUnselected
+                ]}
                 selected={dateRange === '1month'}
               >
                 Last Month
@@ -246,7 +259,13 @@ const DashboardScreen = () => {
               <Chip
                 mode={dateRange === 'ytd' ? 'flat' : 'outlined'}
                 onPress={() => setDateRange('ytd')}
-                style={styles.dateChip}
+                style={[
+                  styles.dateChip,
+                  dateRange === 'ytd' ? styles.dateChipSelected : styles.dateChipUnselected
+                ]}
+                textStyle={[
+                  dateRange === 'ytd' ? styles.dateChipTextSelected : styles.dateChipTextUnselected
+                ]}
                 selected={dateRange === 'ytd'}
               >
                 YTD
@@ -291,12 +310,12 @@ const DashboardScreen = () => {
                 width={width - 64}
                 height={220}
                 chartConfig={{
-                  backgroundColor: colors.card,
-                  backgroundGradientFrom: colors.card,
-                  backgroundGradientTo: colors.card,
+                  backgroundColor: colors.surface,
+                  backgroundGradientFrom: colors.surface,
+                  backgroundGradientTo: colors.surface,
                   decimalPlaces: 0,
                   color: (opacity = 1) => `${colors.primary}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`,
-                  labelColor: (opacity = 1) => `${colors.text}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`,
+                  labelColor: (opacity = 1) => `${colors.onSurface}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`,
                   style: {
                     borderRadius: 16,
                   },
@@ -323,14 +342,14 @@ const DashboardScreen = () => {
           <View style={styles.chartOuter}>
             <PieChart
               data={pieData}
-              width={width - 64}
-              height={220}
+              width={width - 96}
+              height={180}
               chartConfig={{
-                color: (opacity = 1) => `${colors.text}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`,
+                color: (opacity = 1) => `${colors.onSurface}${Math.round(opacity * 255).toString(16).padStart(2, '0')}`,
               }}
               accessor="population"
               backgroundColor="transparent"
-              paddingLeft="15"
+              paddingLeft="8"
               style={styles.chart}
             />
           </View>
@@ -339,35 +358,46 @@ const DashboardScreen = () => {
 
       <Card style={styles.chartCard}>
         <Card.Content>
-          <Title style={styles.chartTitle}>Top Customers with Outstanding Dues</Title>
+          <Title style={styles.chartTitle}>Top 3 Customers with Outstanding Dues</Title>
           <View style={styles.outstandingContainer}>
             {outstandingCustomers.map((customer, index) => (
-              <View key={customer._id || index} style={styles.outstandingItem}>
-                <View style={styles.customerInfo}>
-                  <Title style={styles.customerName}>
-                    {customer.customerName || customer._id || customer.customer || 'Unknown Customer'}
-                  </Title>
-                  <Paragraph style={styles.customerEmail}>
-                    {customer.invoiceCount || 0} invoices
-                  </Paragraph>
+              <View key={customer._id || index} style={[styles.outstandingItem, { backgroundColor: colors.surface, borderColor: colors.outline }]}> 
+                <View style={styles.outstandingLeft}> 
+                  <View style={[styles.avatar, { backgroundColor: colors.primary + '22' }]}> 
+                    <Title style={[styles.avatarText, { color: colors.primary }]}>
+                      {(customer.customerName || customer.customer || 'U').charAt(0).toUpperCase()}
+                    </Title>
+                  </View>
+                  <View style={styles.customerInfo}>
+                    <Title style={styles.customerName}>
+                      {customer.customerName || customer._id || customer.customer || 'Unknown Customer'}
+                    </Title>
+                    <Paragraph style={styles.customerEmail}>
+                      {customer.invoiceCount || 0} invoices
+                    </Paragraph>
+                  </View>
                 </View>
                 <View style={styles.amountInfo}>
                   <Title style={styles.outstandingAmount}>
                     AED {customer.totalOutstanding?.toLocaleString() || '0'}
                   </Title>
-                  <View style={styles.statusContainer}>
-                    <Chip 
-                      mode="outlined" 
-                      style={[
-                        styles.statusChip,
-                        customer.status === 'overdue' && styles.overdueChip,
-                        customer.status === 'partially_paid' && styles.partiallyPaidChip,
-                        customer.status === 'unpaid' && styles.unpaidChip,
-                      ]}
-                    >
-                      {customer.status || 'unpaid'}
-                    </Chip>
-                  </View>
+                  <Chip 
+                    mode="flat"
+                    style={[
+                      styles.statusChip,
+                      customer.status === 'overdue' && styles.overdueBg,
+                      customer.status === 'partially_paid' && styles.partiallyPaidBg,
+                      customer.status === 'unpaid' && styles.unpaidBg,
+                    ]}
+                    textStyle={[
+                      styles.statusChipText,
+                      customer.status === 'overdue' && { color: colors.error },
+                      customer.status === 'partially_paid' && { color: colors.warning },
+                      customer.status === 'unpaid' && { color: colors.info },
+                    ]}
+                  >
+                    {(customer.status || 'unpaid').replace('_', ' ').toUpperCase()}
+                  </Chip>
                 </View>
               </View>
             ))}
@@ -407,7 +437,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 16,
-    color: colors.text,
+    color: colors.onSurface,
   },
   dateRangeContainer: {
     flexDirection: 'row',
@@ -415,6 +445,19 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   dateChip: {
     marginRight: 8,
+  },
+  dateChipSelected: {
+    backgroundColor: colors.primary,
+  },
+  dateChipUnselected: {
+    backgroundColor: colors.surface,
+    borderColor: colors.primary,
+  },
+  dateChipTextSelected: {
+    color: colors.onPrimary,
+  },
+  dateChipTextUnselected: {
+    color: colors.primary,
   },
   statsContainer: {
     flexDirection: 'row',
@@ -425,30 +468,30 @@ const createStyles = (colors: any) => StyleSheet.create({
   statCard: {
     flex: 1,
     elevation: 2,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
   },
   statValue: {
     fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: colors.text,
+    color: colors.onSurface,
   },
   statLabel: {
     textAlign: 'center',
     marginTop: 4,
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   chartCard: {
     marginHorizontal: 16,
     marginBottom: 16,
     elevation: 2,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
     borderRadius: 12,
     overflow: 'hidden',
   },
   chartTitle: {
     marginBottom: 16,
-    color: colors.text,
+    color: colors.onSurface,
   },
   chartOuter: {
     overflow: 'hidden',
@@ -468,37 +511,58 @@ const createStyles = (colors: any) => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: colors.outline,
+    borderRadius: 12,
+    marginBottom: 10,
+  },
+  outstandingLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  avatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarText: {
+    fontSize: 14,
+    fontWeight: '700',
   },
   customerInfo: {
     flex: 1,
   },
   customerName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: colors.text,
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.onSurface,
   },
   customerEmail: {
-    fontSize: 14,
-    color: colors.textSecondary,
+    fontSize: 12,
+    color: colors.onSurfaceVariant,
   },
   amountInfo: {
     alignItems: 'flex-end',
+    gap: 6,
   },
   outstandingAmount: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 15,
+    fontWeight: '700',
     color: colors.error,
   },
   invoiceCount: {
     fontSize: 12,
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   noData: {
     textAlign: 'center',
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
     fontStyle: 'italic',
   },
   noChartData: {
@@ -513,19 +577,21 @@ const createStyles = (colors: any) => StyleSheet.create({
     alignSelf: 'flex-end',
     paddingVertical: 2,
     paddingHorizontal: 8,
-    borderRadius: 12,
+    borderRadius: 10,
   },
-  overdueChip: {
-    backgroundColor: colors.error + '20',
-    borderColor: colors.error,
+  overdueBg: {
+    backgroundColor: colors.error + '18',
   },
-  partiallyPaidChip: {
-    backgroundColor: colors.warning + '20',
-    borderColor: colors.warning,
+  partiallyPaidBg: {
+    backgroundColor: colors.warning + '18',
   },
-  unpaidChip: {
-    backgroundColor: colors.info + '20',
-    borderColor: colors.info,
+  unpaidBg: {
+    backgroundColor: colors.info + '18',
+  },
+  statusChipText: {
+    fontSize: 10,
+    lineHeight: 12,
+    fontWeight: '700',
   },
 });
 

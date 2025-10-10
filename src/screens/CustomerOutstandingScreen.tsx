@@ -4,6 +4,8 @@ import {
   StyleSheet,
   FlatList,
   RefreshControl,
+  TouchableOpacity,
+  Text,
 } from 'react-native';
 import {
   Card,
@@ -12,23 +14,25 @@ import {
   Button,
   Searchbar,
   Chip,
-  useTheme,
+  
   ActivityIndicator,
   IconButton,
+  Surface,
 } from 'react-native-paper';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 import { showMessage } from 'react-native-flash-message';
 import apiService from '../services/api';
 import Header from '../components/Header';
-import { useTheme as useAppTheme } from '../contexts/ThemeContext';
-
+import { useTheme } from '../contexts/ThemeContext';
 const CustomerOutstandingScreen = () => {
   const [customers, setCustomers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [summary, setSummary] = useState<any>(null);
-  const theme = useTheme();
-  const { colors } = useAppTheme();
+  const navigation = useNavigation();
+  const { colors } = useTheme();
 
   useEffect(() => {
     fetchCustomerOutstanding();
@@ -87,60 +91,112 @@ const CustomerOutstandingScreen = () => {
 
   const styles = createStyles(colors);
 
-  const renderCustomerItem = ({ item }: { item: any }) => (
-    <Card style={styles.customerCard}>
-      <Card.Content>
-        <View style={styles.customerHeader}>
-          <Title style={styles.customerName}>{item.customerName}</Title>
-          <Chip
-            mode="outlined"
-            style={[
-              styles.statusChip,
-              {
-                backgroundColor: getStatusColor(item.status).bg,
-                borderColor: getStatusColor(item.status).border,
-              },
-            ]}
-            textStyle={{ color: getStatusColor(item.status).text }}
-          >
-            {item.status}
-          </Chip>
-        </View>
+  const renderCustomerItem = ({ item }: { item: any }) => {
+    console.log('Customer Outstanding Item:', item);
+    return (
+      <TouchableOpacity 
+        onPress={() => navigation.navigate('CustomerTransactions', { 
+          customerName: item.customerName,
+          customerId: item._id || item.customerId 
+        })}
+        activeOpacity={0.7}
+      >
+      <Card style={[styles.customerCard, { borderLeftColor: getStatusColor(item.status).border, borderLeftWidth: 4 }]}>
+        <Card.Content>
+          {/* Header with customer name and status */}
+          <View style={styles.customerHeader}>
+            <View style={styles.customerInfo}>
+              <View style={styles.customerNameRow}>
+                <MaterialCommunityIcons 
+                  name="account-circle" 
+                  size={20} 
+                  color={colors.primary} 
+                  style={styles.customerIcon}
+                />
+                <Title style={styles.customerName}>{item.customerName}</Title>
+              </View>
+              <View style={styles.statusRow}>
+                <MaterialCommunityIcons 
+                  name={getStatusIcon(item.status)} 
+                  size={14} 
+                  color={getStatusColor(item.status).text} 
+                />
+                <Text style={[styles.statusText, { color: getStatusColor(item.status).text }]}>
+                  {item.status.replace('_', ' ')}
+                </Text>
+              </View>
+            </View>
+            <MaterialCommunityIcons 
+              name="chevron-right" 
+              size={20} 
+              color={colors.onSurfaceVariant} 
+            />
+          </View>
 
-        <View style={styles.customerDetails}>
-          <Paragraph style={styles.amount}>
-            AED {item.totalOutstanding?.toLocaleString()}
-          </Paragraph>
-          <Paragraph style={styles.invoiceCount}>
-            {item.invoiceCount} invoices
-          </Paragraph>
-        </View>
+          {/* Outstanding amount - prominently displayed */}
+          <View style={styles.amountSection}>
+            <View style={styles.amountContainer}>
+              <Text style={styles.amountLabel}>Outstanding Amount</Text>
+              <Text style={[styles.amount, { color: colors.error }]}>
+                AED {item.totalOutstanding?.toLocaleString()}
+              </Text>
+            </View>
+            <View style={styles.invoiceInfo}>
+              <MaterialCommunityIcons name="file-document-multiple" size={16} color={colors.onSurfaceVariant} />
+              <Text style={styles.invoiceCount}>{item.invoiceCount} invoices</Text>
+            </View>
+          </View>
 
-        <View style={styles.breakdown}>
-          <Chip style={styles.breakdownChip}>
-            Unpaid: {item.unpaidCount}
-          </Chip>
-          <Chip style={styles.breakdownChip}>
-            Partial: {item.partiallyPaidCount}
-          </Chip>
-          <Chip style={styles.breakdownChip}>
-            Overdue: {item.overdueCount}
-          </Chip>
-        </View>
-      </Card.Content>
-    </Card>
-  );
+          {/* Breakdown chips with better styling */}
+          <View style={styles.breakdown}>
+            <Surface style={[styles.breakdownItem, { backgroundColor: colors.error + '10' }]}>
+              <MaterialCommunityIcons name="alert-circle" size={14} color={colors.error} />
+              <Text style={[styles.breakdownText, { color: colors.error }]}>
+                {item.unpaidCount} Unpaid
+              </Text>
+            </Surface>
+            <Surface style={[styles.breakdownItem, { backgroundColor: colors.warning + '10' }]}>
+              <MaterialCommunityIcons name="clock-outline" size={14} color={colors.warning} />
+              <Text style={[styles.breakdownText, { color: colors.warning }]}>
+                {item.partiallyPaidCount} Partial
+              </Text>
+            </Surface>
+            <Surface style={[styles.breakdownItem, { backgroundColor: colors.error + '15' }]}>
+              <MaterialCommunityIcons name="alert" size={14} color={colors.error} />
+              <Text style={[styles.breakdownText, { color: colors.error }]}>
+                {item.overdueCount} Overdue
+              </Text>
+            </Surface>
+          </View>
+        </Card.Content>
+      </Card>
+    </TouchableOpacity>
+    );
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'UNPAID':
-        return { bg: '#e0e7ff', border: '#8b5cf6', text: '#8b5cf6' };
+        return { bg: colors.surfaceVariant, border: colors.primary, text: colors.primary };
       case 'PARTIALLY_PAID':
-        return { bg: '#fef3c7', border: '#f59e0b', text: '#f59e0b' };
+        return { bg: colors.surfaceVariant, border: colors.warning, text: colors.warning };
       case 'OVERDUE':
-        return { bg: '#fee2e2', border: '#ef4444', text: '#ef4444' };
+        return { bg: colors.surfaceVariant, border: colors.error, text: colors.error };
       default:
-        return { bg: '#f3f4f6', border: '#6b7280', text: '#6b7280' };
+        return { bg: colors.surfaceVariant, border: colors.outline, text: colors.outline };
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'UNPAID':
+        return 'alert-circle';
+      case 'PARTIALLY_PAID':
+        return 'clock-outline';
+      case 'OVERDUE':
+        return 'alert';
+      default:
+        return 'help-circle';
     }
   };
 
@@ -196,6 +252,7 @@ const CustomerOutstandingScreen = () => {
             value={searchQuery}
             style={styles.searchbar}
             icon="account-search"
+            placeholderTextColor={colors.onSurfaceVariant}
           />
           <Button mode="contained" onPress={handleSearch} style={styles.searchButton}>
             Search
@@ -239,11 +296,11 @@ const createStyles = (colors: any) => StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 4,
-    color: colors.text,
+    color: colors.onSurface,
   },
   headerSubtitle: {
     fontSize: 16,
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   summaryContainer: {
     flexDirection: 'row',
@@ -253,18 +310,18 @@ const createStyles = (colors: any) => StyleSheet.create({
   summaryCard: {
     flex: 1,
     elevation: 2,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
   },
   summaryValue: {
     fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',
-    color: colors.text,
+    color: colors.onSurface,
   },
   summaryLabel: {
     textAlign: 'center',
     marginTop: 4,
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   searchContainer: {
     flexDirection: 'row',
@@ -274,7 +331,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   searchbar: {
     flex: 1,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
   },
   searchButton: {
     borderRadius: 8,
@@ -293,40 +350,95 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   customerCard: {
     marginBottom: 16,
-    elevation: 2,
-    backgroundColor: colors.card,
+    elevation: 3,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    shadowColor: colors.shadow,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   customerHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 16,
+  },
+  customerInfo: {
+    flex: 1,
+  },
+  customerNameRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 6,
+  },
+  customerIcon: {
+    marginRight: 8,
   },
   customerName: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: colors.text,
-  },
-  statusChip: {
-    borderRadius: 12,
-  },
-  customerDetails: {
-    marginBottom: 12,
-  },
-  amount: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: colors.error,
+    color: colors.onSurface,
+    flex: 1,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginLeft: 4,
+    textTransform: 'uppercase',
+  },
+  amountSection: {
+    marginBottom: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    backgroundColor: colors.background,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.outline,
+  },
+  amountContainer: {
+    marginBottom: 8,
+  },
+  amountLabel: {
+    fontSize: 12,
+    color: colors.onSurfaceVariant,
+    marginBottom: 4,
+    fontWeight: '500',
+  },
+  amount: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  invoiceInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   invoiceCount: {
-    color: colors.textSecondary,
+    fontSize: 14,
+    color: colors.onSurfaceVariant,
+    marginLeft: 6,
+    fontWeight: '500',
   },
   breakdown: {
     flexDirection: 'row',
     gap: 8,
+    flexWrap: 'wrap',
   },
-  breakdownChip: {
-    borderRadius: 8,
+  breakdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+    gap: 4,
+  },
+  breakdownText: {
+    fontSize: 12,
+    fontWeight: '600',
   },
 });
 

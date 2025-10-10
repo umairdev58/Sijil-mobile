@@ -15,10 +15,9 @@ import {
   Caption,
   Paragraph,
   Drawer,
-  useTheme,
 } from 'react-native-paper';
+import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme as useAppTheme } from '../contexts/ThemeContext';
 import {
   MaterialCommunityIcons,
   MaterialIcons,
@@ -26,8 +25,7 @@ import {
 
 const DrawerContent = (props: any) => {
   const { user } = useAuth();
-  const theme = useTheme();
-  const { colors } = useAppTheme();
+  const { colors } = useTheme();
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -40,116 +38,116 @@ const DrawerContent = (props: any) => {
               style={styles.avatar}
             />
             <View style={styles.userDetails}>
-              <Title style={[styles.title, { color: colors.text }]}>{user?.name || 'User'}</Title>
-              <Caption style={[styles.caption, { color: colors.textSecondary }]}>{user?.role || 'Administrator'}</Caption>
+              <Title style={[styles.title, { color: colors.onSurface }]}>{user?.name || 'User'}</Title>
+              <Caption style={[styles.caption, { color: colors.onSurfaceVariant }]}>{user?.role || 'Administrator'}</Caption>
             </View>
           </View>
         </View>
 
                        <Drawer.Section style={styles.drawerSection}>
-                 <Paragraph style={[styles.sectionTitle, { color: colors.textSecondary }]}>Navigation</Paragraph>
+                 <Paragraph style={[styles.sectionTitle, { color: colors.onSurfaceVariant }]}>Navigation</Paragraph>
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="view-dashboard" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="view-dashboard" color={colors.onSurface} size={size} />
                    )}
                    label="Dashboard"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('Dashboard')}
                  />
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="account-group" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="account-group" color={colors.onSurface} size={size} />
                    )}
                    label="Customers"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('Customers')}
                  />
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="shopping" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="shopping" color={colors.onSurface} size={size} />
                    )}
                    label="Sales"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('Sales')}
                  />
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="cart" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="cart" color={colors.onSurface} size={size} />
                    )}
                    label="Purchases"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('Purchases')}
                  />
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="receipt" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="receipt" color={colors.onSurface} size={size} />
                    )}
                    label="Customer Outstanding"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('CustomerOutstanding')}
                  />
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="truck" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="truck" color={colors.onSurface} size={size} />
                    )}
                    label="Suppliers"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('Suppliers')}
                  />
                  
                  {/* New sections */}
-                 <Paragraph style={[styles.sectionTitle, { color: colors.textSecondary, marginTop: 20 }]}>Daily Ledger</Paragraph>
+                 <Paragraph style={[styles.sectionTitle, { color: colors.onSurfaceVariant, marginTop: 20 }]}>Daily Ledger</Paragraph>
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="book-open-variant" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="book-open-variant" color={colors.onSurface} size={size} />
                    )}
                    label="Daily Ledger"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('DailyLedger')}
                  />
                  
-                 <Paragraph style={[styles.sectionTitle, { color: colors.textSecondary, marginTop: 20 }]}>Pakistan Operations</Paragraph>
+                 <Paragraph style={[styles.sectionTitle, { color: colors.onSurfaceVariant, marginTop: 20 }]}>Pakistan Operations</Paragraph>
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="truck-delivery" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="truck-delivery" color={colors.onSurface} size={size} />
                    )}
                    label="Freight Invoices"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('FreightInvoices')}
                  />
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="truck" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="truck" color={colors.onSurface} size={size} />
                    )}
                    label="Transport Invoices"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('TransportInvoices')}
                  />
                  
-                 <Paragraph style={[styles.sectionTitle, { color: colors.textSecondary, marginTop: 20 }]}>Dubai Operations</Paragraph>
+                 <Paragraph style={[styles.sectionTitle, { color: colors.onSurfaceVariant, marginTop: 20 }]}>Dubai Operations</Paragraph>
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="truck-fast" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="truck-fast" color={colors.onSurface} size={size} />
                    )}
                    label="Dubai Transport"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('DubaiTransportInvoices')}
                  />
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="file-document" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="file-document" color={colors.onSurface} size={size} />
                    )}
                    label="Dubai Clearance"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('DubaiClearanceInvoices')}
                  />
                  
                  <DrawerItem
                    icon={({ color, size }) => (
-                     <MaterialCommunityIcons name="cog" color={colors.text} size={size} />
+                     <MaterialCommunityIcons name="cog" color={colors.onSurface} size={size} />
                    )}
                    label="Settings"
-                   labelStyle={{ color: colors.text }}
+                   labelStyle={{ color: colors.onSurface }}
                    onPress={() => props.navigation.navigate('Settings')}
                  />
                </Drawer.Section>

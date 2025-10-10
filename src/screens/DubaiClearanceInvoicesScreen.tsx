@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   ScrollView,
   RefreshControl,
@@ -22,13 +23,15 @@ import {
   Portal,
   TextInput,
   SegmentedButtons,
-  useTheme,
   DataTable,
 } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import apiService, { DubaiClearanceInvoice, DubaiClearancePayment } from '../services/api';
+import { useTheme } from '../contexts/ThemeContext';
+import Header from '../components/Header';
 import { useAuth } from '../contexts/AuthContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
   const [invoices, setInvoices] = useState<DubaiClearanceInvoice[]>([]);
@@ -48,8 +51,10 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
   const [paymentHistory, setPaymentHistory] = useState<DubaiClearancePayment[]>([]);
   const [menuVisible, setMenuVisible] = useState<string | null>(null);
 
-  const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -110,6 +115,7 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
         conversion_rate: parseFloat(formData.conversion_rate),
         agent: formData.agent,
         invoice_date: new Date().toISOString().split('T')[0],
+        due_date: new Date().toISOString().split('T')[0],
         note: formData.note || undefined,
       };
 
@@ -158,7 +164,7 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
       setSelectedInvoice(invoice);
       const response = await apiService.getDubaiClearancePaymentHistory(invoice._id);
       if (response.success) {
-        setPaymentHistory(response.data);
+        setPaymentHistory(response.data || []);
         setShowHistoryDialog(true);
       }
     } catch (error) {
@@ -224,11 +230,11 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'paid': return theme.colors.primary;
-      case 'partially_paid': return theme.colors.secondary;
-      case 'unpaid': return theme.colors.error;
-      case 'overdue': return theme.colors.error;
-      default: return theme.colors.outline;
+      case 'paid': return colors.success;
+      case 'partially_paid': return colors.warning;
+      case 'unpaid': return colors.info;
+      case 'overdue': return colors.error;
+      default: return colors.onSurfaceVariant;
     }
   };
 
@@ -332,7 +338,8 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
   );
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom, 16) }]}> 
+      <Header title="Dubai Clearance Invoices" />
       <ScrollView
         style={styles.scrollView}
         refreshControl={
@@ -342,7 +349,7 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
         {/* Header */}
         <Card style={styles.headerCard}>
           <Card.Content>
-            <Title style={[styles.headerTitle, { color: theme.colors.primary }]}>
+            <Title style={[styles.headerTitle, { color: colors.primary }]}>
               Dubai Clearance Invoices
             </Title>
             <Paragraph style={styles.headerSubtitle}>
@@ -354,14 +361,28 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
         {/* Search and Filters */}
         <Card style={styles.filterCard}>
           <Card.Content>
-            <Searchbar
-              placeholder="Search invoices..."
-              onChangeText={setSearchQuery}
-              value={searchQuery}
-              style={styles.searchbar}
-            />
+            <View style={styles.searchRow}>
+              <Searchbar
+                placeholder="Search invoices..."
+                onChangeText={setSearchQuery}
+                value={searchQuery}
+                style={[styles.searchbar, { flex: 1 }]}
+                placeholderTextColor={colors.onSurfaceVariant}
+                inputStyle={{ color: colors.onSurface }}
+                iconColor={colors.primary}
+              />
+              <Button
+                mode="outlined"
+                onPress={() => setShowFilters(!showFilters)}
+                icon={showFilters ? 'chevron-up' : 'tune'}
+                compact
+                style={styles.filterToggleBtn}
+              >
+                Filters
+              </Button>
+            </View>
             
-            <View style={styles.filterRow}>
+              <View style={styles.filterRow}>
               <SegmentedButtons
                 value={filterStatus}
                 onValueChange={setFilterStatus}
@@ -373,14 +394,6 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
                 ]}
                 style={styles.segmentedButtons}
               />
-              
-              <Button
-                mode="outlined"
-                onPress={() => setShowFilters(!showFilters)}
-                icon={showFilters ? 'chevron-up' : 'chevron-down'}
-              >
-                Filters
-              </Button>
             </View>
 
             {showFilters && (
@@ -398,6 +411,7 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
                     onPress={() => setShowDatePicker('from')}
                     icon="calendar"
                     style={styles.dateButton}
+                    compact
                   >
                     {dateFrom ? formatDate(dateFrom.toISOString()) : 'From Date'}
                   </Button>
@@ -407,24 +421,30 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
                     onPress={() => setShowDatePicker('to')}
                     icon="calendar"
                     style={styles.dateButton}
+                    compact
                   >
                     {dateTo ? formatDate(dateTo.toISOString()) : 'To Date'}
                   </Button>
                 </View>
 
-                {(dateFrom || dateTo || filterAgent) && (
-                  <Button
-                    mode="text"
-                    onPress={() => {
-                      setDateFrom(null);
-                      setDateTo(null);
-                      setFilterAgent('');
-                    }}
-                    icon="close"
-                  >
-                    Clear Filters
+                <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
+                  {(dateFrom || dateTo || filterAgent) && (
+                    <Button
+                      mode="text"
+                      onPress={() => {
+                        setDateFrom(null);
+                        setDateTo(null);
+                        setFilterAgent('');
+                      }}
+                      icon="close"
+                    >
+                      Clear
+                    </Button>
+                  )}
+                  <Button mode="contained" onPress={() => setShowFilters(false)} icon="check">
+                    Apply
                   </Button>
-                )}
+                </View>
               </View>
             )}
           </Card.Content>
@@ -444,7 +464,7 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
                 <MaterialCommunityIcons
                   name="file-document-outline"
                   size={64}
-                  color={theme.colors.outline}
+                  color={colors.onSurfaceVariant}
                 />
                 <Title style={styles.emptyTitle}>No Invoices Found</Title>
                 <Paragraph style={styles.emptySubtitle}>
@@ -463,7 +483,7 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
       {/* FAB */}
       <FAB
         icon="plus"
-        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+        style={[styles.fab, { backgroundColor: colors.primary, bottom: Math.max(insets.bottom + 16, 16) }]}
         onPress={() => setShowAddDialog(true)}
       />
 
@@ -513,9 +533,18 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
 
       {/* Add Payment Dialog */}
       <Portal>
-        <Dialog visible={showPaymentDialog} onDismiss={() => setShowPaymentDialog(false)}>
-          <Dialog.Title>Add Payment</Dialog.Title>
-          <Dialog.Content>
+        <Dialog 
+          visible={showPaymentDialog} 
+          onDismiss={() => setShowPaymentDialog(false)}
+          style={styles.modernDialog}
+        >
+          <Dialog.Title style={styles.dialogTitle}>
+            <View style={styles.dialogTitleContainer}>
+              <IconButton icon="credit-card-plus" size={20} iconColor={colors.primary} />
+              <Text style={styles.dialogTitleText}>Add Payment</Text>
+            </View>
+          </Dialog.Title>
+          <Dialog.Content style={styles.dialogContent}>
             <TextInput
               label="Amount *"
               value={paymentData.amount}
@@ -543,9 +572,23 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
               style={styles.dialogInput}
             />
           </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setShowPaymentDialog(false)}>Cancel</Button>
-            <Button onPress={handleAddPayment}>Add Payment</Button>
+          <Dialog.Actions style={styles.dialogActions}>
+            <Button 
+              mode="outlined"
+              onPress={() => setShowPaymentDialog(false)}
+              style={styles.dialogButton}
+              icon="close-circle-outline"
+            >
+              Cancel
+            </Button>
+            <Button 
+              mode="contained"
+              onPress={handleAddPayment}
+              style={styles.dialogButton}
+              icon="check-circle"
+            >
+              Add Payment
+            </Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>
@@ -609,7 +652,7 @@ const DubaiClearanceInvoicesScreen = ({ navigation }: any) => {
   );
 };
 
-const styles = StyleSheet.create({
+const createStyles = (colors: any) => StyleSheet.create({
   container: {
     flex: 1,
   },
@@ -634,6 +677,16 @@ const styles = StyleSheet.create({
   },
   searchbar: {
     marginBottom: 16,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 16,
+  },
+  filterToggleBtn: {
+    height: 48,
+    justifyContent: 'center',
   },
   filterRow: {
     flexDirection: 'row',
@@ -742,6 +795,42 @@ const styles = StyleSheet.create({
   },
   dialogSegmentedButtons: {
     marginBottom: 16,
+  },
+  // Modern Dialog Styles
+  modernDialog: {
+    borderRadius: 20,
+    elevation: 8,
+    shadowColor: colors.onSurface,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+  },
+  dialogTitle: {
+    borderBottomWidth: 1,
+  },
+  dialogTitleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  dialogTitleText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  dialogContent: {
+    padding: 20,
+  },
+  dialogActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 20,
+    borderTopWidth: 1,
+    gap: 12,
+  },
+  dialogButton: {
+    flex: 1,
+    borderRadius: 12,
+    elevation: 2,
   },
   historyScrollView: {
     maxHeight: 300,

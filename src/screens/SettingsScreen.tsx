@@ -12,19 +12,18 @@ import {
   Button,
   List,
   Switch,
-  useTheme,
   Divider,
   Avatar,
 } from 'react-native-paper';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme as useAppTheme } from '../contexts/ThemeContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { showMessage } from 'react-native-flash-message';
 import Header from '../components/Header';
 
 const SettingsScreen = () => {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const { user, logout } = useAuth();
-  const { isDarkMode, toggleTheme, colors } = useAppTheme();
+  const { isDarkMode, toggleTheme, colors } = useTheme();
   const styles = createStyles(colors);
 
   const handleLogout = () => {
@@ -220,22 +219,22 @@ const createStyles = (colors: any) => StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 4,
-    color: colors.text,
+    color: colors.onSurface,
   },
   headerSubtitle: {
     fontSize: 16,
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   card: {
     marginBottom: 16,
     elevation: 2,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 16,
-    color: colors.text,
+    color: colors.onSurface,
   },
   profileSection: {
     flexDirection: 'row',
@@ -251,10 +250,10 @@ const createStyles = (colors: any) => StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 4,
-    color: colors.text,
+    color: colors.onSurface,
   },
   userEmail: {
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
     marginBottom: 2,
   },
   userRole: {

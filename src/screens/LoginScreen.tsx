@@ -5,28 +5,26 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Image,
 } from 'react-native';
 import {
   TextInput,
   Button,
   Text,
   Surface,
-  useTheme,
 } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme as useAppTheme } from '../contexts/ThemeContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { showMessage } from 'react-native-flash-message';
-import * as SecureStore from 'expo-secure-store';
-import * as LocalAuthentication from 'expo-local-authentication';
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [bioLoading, setBioLoading] = useState(false);
-  const { login, biometricUnlock } = useAuth();
-  const { colors } = useAppTheme();
+  const { login } = useAuth();
+  const { colors } = useTheme();
+
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -59,41 +57,10 @@ const LoginScreen = () => {
     }
   };
 
-  const handleBiometric = async () => {
-    setBioLoading(true);
-    try {
-      // 1) Ensure we have a stored token from a prior login
-      const token = await SecureStore.getItemAsync('auth_token_secure');
-      if (!token) {
-        showMessage({ message: 'No saved session. Sign in once first.', type: 'warning' });
-        return;
-      }
-      // 2) Check device support
-      const hasHardware = await LocalAuthentication.hasHardwareAsync();
-      if (!hasHardware) {
-        showMessage({ message: 'Biometric hardware not available on this device.', type: 'danger' });
-        return;
-      }
-      const enrolled = await LocalAuthentication.isEnrolledAsync();
-      if (!enrolled) {
-        showMessage({ message: 'No biometrics enrolled. Add a fingerprint/Face ID in settings.', type: 'warning' });
-        return;
-      }
-      // 3) Prompt and unlock
-      const success = await biometricUnlock();
-      if (!success) {
-        showMessage({ message: 'Biometric unlock failed. Try again or sign in with password.', type: 'danger' });
-      }
-    } catch (e) {
-      showMessage({ message: 'Biometric unlock error. Please try again.', type: 'danger' });
-    } finally {
-      setBioLoading(false);
-    }
-  };
 
   return (
     <LinearGradient
-      colors={[colors.primary, colors.secondary]}
+      colors={['#8b5cf6', '#6366f1']}
       style={styles.container}
     >
       <KeyboardAvoidingView
@@ -102,22 +69,32 @@ const LoginScreen = () => {
       >
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.logoContainer}>
+            <View style={styles.logoWrapper}>
+              <Image 
+                source={require('../../assets/sijil-logo.png')} 
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
+            </View>
             <Text style={styles.logo}>Sijil</Text>
             <Text style={styles.subtitle}>Accounting System</Text>
           </View>
 
-          <Surface style={[styles.formContainer, { backgroundColor: colors.card }]}>
-            <Text style={[styles.title, { color: colors.text }]}>Welcome Back</Text>
-            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Sign in to your account</Text>
+          <Surface style={[styles.formContainer, { backgroundColor: colors.surface }]}>
+            <View style={styles.formHeader}>
+              <Text style={[styles.title, { color: colors.onSurface }]}>Sign in to Sijil</Text>
+              <Text style={[styles.subtitle, { color: colors.onSurfaceVariant }]}>Enter your credentials to continue</Text>
+            </View>
 
             <TextInput
-              label="Email"
+              label="Email address"
               value={email}
               onChangeText={setEmail}
               mode="outlined"
               keyboardType="email-address"
               autoCapitalize="none"
               style={styles.input}
+              left={<TextInput.Icon icon="email" />}
             />
 
             <TextInput
@@ -127,6 +104,7 @@ const LoginScreen = () => {
               mode="outlined"
               secureTextEntry
               style={styles.input}
+              left={<TextInput.Icon icon="lock" />}
             />
 
             <Button
@@ -134,22 +112,16 @@ const LoginScreen = () => {
               onPress={handleLogin}
               loading={loading}
               disabled={loading}
-              style={styles.button}
+              style={[styles.button, { backgroundColor: '#6366f1' }]}
               contentStyle={styles.buttonContent}
+              labelStyle={styles.buttonLabel}
             >
               Sign In
             </Button>
 
-            <Button
-              mode="outlined"
-              onPress={handleBiometric}
-              loading={bioLoading}
-              disabled={bioLoading}
-              style={styles.button}
-              contentStyle={styles.buttonContent}
-            >
-              Unlock with Biometrics
-            </Button>
+            <Text style={[styles.termsText, { color: colors.onSurfaceVariant }]}>
+              By signing in, you agree to our Terms and Privacy Policy.
+            </Text>
           </Surface>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -173,40 +145,83 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 40,
   },
+  logoWrapper: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+    padding: 8,
+  },
+  logoImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+  },
   logo: {
-    fontSize: 48,
-    fontWeight: 'bold',
+    fontSize: 32,
+    fontWeight: '800',
     color: 'white',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: 'rgba(255, 255, 255, 0.8)',
+    color: 'rgba(255, 255, 255, 0.9)',
+    fontWeight: '500',
   },
   formContainer: {
     padding: 24,
-    borderRadius: 16,
+    borderRadius: 12,
     elevation: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  formHeader: {
+    alignItems: 'center',
+    marginBottom: 24,
   },
   title: {
     fontSize: 24,
-    fontWeight: 'bold',
+    fontWeight: '800',
     textAlign: 'center',
     marginBottom: 8,
   },
   input: {
     marginBottom: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
   },
   button: {
-    marginTop: 8,
+    marginTop: 16,
     borderRadius: 8,
+    elevation: 4,
+    shadowColor: '#6366f1',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
   },
   buttonContent: {
-    paddingVertical: 8,
+    paddingVertical: 12,
+  },
+  buttonLabel: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  termsText: {
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: 16,
+    lineHeight: 16,
   },
 });
 

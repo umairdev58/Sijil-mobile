@@ -1,17 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
 } from 'react-native';
 import {
   Appbar,
-  useTheme,
   Avatar,
   IconButton,
 } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme as useAppTheme } from '../contexts/ThemeContext';
+import { useTheme } from '../contexts/ThemeContext';
+import CustomSidebar from './CustomSidebar';
 
 interface HeaderProps {
   title: string;
@@ -31,29 +31,30 @@ const Header = ({
   onBackPress,
   rightAction 
 }: HeaderProps) => {
-  const theme = useTheme();
   const navigation = useNavigation();
   const { user } = useAuth();
-  const { isDarkMode, toggleTheme } = useAppTheme();
+  const { isDarkMode, toggleTheme, colors } = useTheme();
+  const [sidebarVisible, setSidebarVisible] = useState(false);
 
   return (
+    <>
     <Appbar.Header 
       style={[
         styles.header, 
-        { backgroundColor: theme.colors.primary }
+        { backgroundColor: colors.primary }
       ]}
       elevated
     >
       {showBack ? (
         <Appbar.BackAction 
           onPress={onBackPress || (() => navigation.goBack())}
-          color={theme.colors.onPrimary}
+          color={colors.onPrimary}
         />
       ) : showMenu ? (
         <Appbar.Action 
           icon="menu" 
-          onPress={() => navigation.openDrawer()}
-          color={theme.colors.onPrimary}
+          onPress={() => setSidebarVisible(true)}
+          color={colors.onPrimary}
         />
       ) : null}
       
@@ -61,21 +62,24 @@ const Header = ({
         title={title}
         titleStyle={[
           styles.title,
-          { color: theme.colors.onPrimary }
+          { color: colors.onPrimary }
         ]}
       />
       
       <Appbar.Action 
         icon={isDarkMode ? "weather-sunny" : "weather-night"}
-        onPress={toggleTheme}
-        color={theme.colors.onPrimary}
+        onPress={() => {
+          console.log('Header toggle pressed, current isDarkMode:', isDarkMode);
+          toggleTheme();
+        }}
+        color={colors.onPrimary}
       />
       
       {rightAction ? (
         <Appbar.Action 
           icon={rightAction.icon}
           onPress={rightAction.onPress}
-          color={theme.colors.onPrimary}
+          color={colors.onPrimary}
         />
       ) : (
         <View style={styles.userSection}>
@@ -83,12 +87,19 @@ const Header = ({
             size={32}
             label={user?.name?.charAt(0)?.toUpperCase() || 'U'}
             style={styles.avatar}
-            color={theme.colors.primary}
-            labelStyle={{ color: theme.colors.primary }}
+            color={colors.primary}
+            labelStyle={{ color: colors.primary }}
           />
         </View>
       )}
     </Appbar.Header>
+    
+    <CustomSidebar
+      visible={sidebarVisible}
+      onClose={() => setSidebarVisible(false)}
+      navigation={navigation}
+    />
+  </>
   );
 };
 

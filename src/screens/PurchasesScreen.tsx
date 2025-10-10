@@ -15,7 +15,7 @@ import {
   Searchbar,
   FAB,
   Chip,
-  useTheme,
+  
   ActivityIndicator,
   IconButton,
 } from 'react-native-paper';
@@ -23,7 +23,8 @@ import { useNavigation } from '@react-navigation/native';
 import { showMessage } from 'react-native-flash-message';
 import apiService from '../services/api';
 import Header from '../components/Header';
-import { useTheme as useAppTheme } from '../contexts/ThemeContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const PAGE_SIZE = 20;
 
@@ -50,9 +51,10 @@ const PurchasesScreen = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const theme = useTheme();
   const navigation = useNavigation();
-  const { colors } = useAppTheme();
+  const { colors } = useTheme();
+  
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     fetchPurchases(1, true);
@@ -94,15 +96,15 @@ const PurchasesScreen = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'PAID':
-        return '#10b981';
+        return colors.primary;
       case 'UNPAID':
-        return '#8b5cf6';
+        return colors.secondary;
       case 'PARTIALLY_PAID':
-        return '#f59e0b';
+        return colors.secondary;
       case 'OVERDUE':
-        return '#ef4444';
+        return colors.error;
       default:
-        return '#6b7280';
+        return colors.onSurfaceVariant;
     }
   };
 
@@ -224,6 +226,7 @@ const PurchasesScreen = () => {
           onChangeText={setSearchQuery}
           value={searchQuery}
           style={styles.searchbar}
+          placeholderTextColor={colors.onSurfaceVariant}
         />
 
         <View style={styles.filtersContainer}>
@@ -231,7 +234,7 @@ const PurchasesScreen = () => {
             <Chip
               mode={statusFilter === 'ALL' ? 'flat' : 'outlined'}
               onPress={() => setStatusFilter('ALL')}
-              style={[styles.filterChip, statusFilter === 'ALL' && { backgroundColor: theme.colors.primary }]}
+              style={[styles.filterChip, statusFilter === 'ALL' && { backgroundColor: colors.primary }]}
               textStyle={statusFilter === 'ALL' ? { color: 'white' } : undefined}
             >
               All
@@ -239,7 +242,7 @@ const PurchasesScreen = () => {
             <Chip
               mode={statusFilter === 'PAID' ? 'flat' : 'outlined'}
               onPress={() => setStatusFilter('PAID')}
-              style={[styles.filterChip, statusFilter === 'PAID' && { backgroundColor: theme.colors.primary }]}
+              style={[styles.filterChip, statusFilter === 'PAID' && { backgroundColor: colors.primary }]}
               textStyle={statusFilter === 'PAID' ? { color: 'white' } : undefined}
             >
               Paid
@@ -247,7 +250,7 @@ const PurchasesScreen = () => {
             <Chip
               mode={statusFilter === 'UNPAID' ? 'flat' : 'outlined'}
               onPress={() => setStatusFilter('UNPAID')}
-              style={[styles.filterChip, statusFilter === 'UNPAID' && { backgroundColor: theme.colors.primary }]}
+              style={[styles.filterChip, statusFilter === 'UNPAID' && { backgroundColor: colors.primary }]}
               textStyle={statusFilter === 'UNPAID' ? { color: 'white' } : undefined}
             >
               Unpaid
@@ -255,7 +258,7 @@ const PurchasesScreen = () => {
             <Chip
               mode={statusFilter === 'OVERDUE' ? 'flat' : 'outlined'}
               onPress={() => setStatusFilter('OVERDUE')}
-              style={[styles.filterChip, statusFilter === 'OVERDUE' && { backgroundColor: theme.colors.primary }]}
+              style={[styles.filterChip, statusFilter === 'OVERDUE' && { backgroundColor: colors.primary }]}
               textStyle={statusFilter === 'OVERDUE' ? { color: 'white' } : undefined}
             >
               Overdue
@@ -290,7 +293,7 @@ const PurchasesScreen = () => {
         />
 
         <FAB
-          style={styles.fab}
+          style={[styles.fab, { bottom: Math.max(insets.bottom + 16, 16) }]}
           icon="plus"
           label="Add Purchase"
           color="#FFFFFF"
@@ -326,16 +329,16 @@ const createStyles = (colors: any) => StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 4,
-    color: colors.text,
+    color: colors.onSurface,
   },
   headerSubtitle: {
     fontSize: 16,
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
   },
   searchbar: {
     marginBottom: 16,
     elevation: 2,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
   },
   filtersContainer: {
     marginBottom: 16,
@@ -352,7 +355,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   statChip: {
     marginRight: 8,
     marginBottom: 8,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
   },
   listContainer: {
     paddingBottom: 80,
@@ -360,7 +363,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   purchaseCard: {
     marginBottom: 16,
     elevation: 2,
-    backgroundColor: colors.card,
+    backgroundColor: colors.surface,
   },
   purchaseHeader: {
     flexDirection: 'row',
@@ -375,7 +378,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   supplierName: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: colors.text,
+    color: colors.onSurface,
   },
   statusChip: {
     borderRadius: 12,
@@ -389,7 +392,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     color: colors.info,
   },
   description: {
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
     marginTop: 4,
   },
   purchaseDates: {
@@ -397,7 +400,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     justifyContent: 'space-between',
   },
   date: {
-    color: colors.textSecondary,
+    color: colors.onSurfaceVariant,
     fontSize: 12,
   },
   fab: {

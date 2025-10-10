@@ -11,7 +11,7 @@ import {
   Paragraph,
   Button,
   TextInput,
-  useTheme,
+  
   ActivityIndicator,
   IconButton,
   Chip,
@@ -20,7 +20,7 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import { showMessage } from 'react-native-flash-message';
 import apiService, { Sales } from '../services/api';
 import Header from '../components/Header';
-import { useTheme as useAppTheme } from '../contexts/ThemeContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 interface SaleDetails extends Sales {
@@ -52,7 +52,7 @@ interface SaleDetails extends Sales {
 }
 
 const SaleDetailsScreen = () => {
-  const [sale, setSale] = useState<SaleDetails | null>(null);
+  const [saleData, setSaleData] = useState<SaleDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [formData, setFormData] = useState({
@@ -69,12 +69,11 @@ const SaleDetailsScreen = () => {
     discount: '',
     dueDate: '',
   });
-  const theme = useTheme();
-  const { colors } = useAppTheme();
   const route = useRoute();
   const navigation = useNavigation();
+  const { colors } = useTheme();
 
-  const saleId = (route.params as any)?.saleId;
+  const saleId = (route.params as any)?.saleId || (route.params as any)?.id;
 
   useEffect(() => {
     if (saleId) {
@@ -85,33 +84,65 @@ const SaleDetailsScreen = () => {
   const fetchSaleDetails = async () => {
     try {
       setLoading(true);
-      const response = await apiService.getSales(1, 100);
-      if (response.success) {
-        const foundSale = response.data.find((s: SaleDetails) => s._id === saleId);
-        if (foundSale) {
-          setSale(foundSale);
+      console.log('SaleDetails fetch for id:', saleId);
+      // Prefer direct endpoint for a single sale
+      const resp = await apiService.getSaleById(saleId as string);
+      console.log('SaleDetails getSaleById resp:', resp?.success);
+      if (resp?.success) {
+        const s: any = resp.data?.sale || resp.data;
+        if (s && s._id) {
+          setSaleData(s);
           setFormData({
-            customer: foundSale.customer,
-            containerNo: foundSale.containerNo,
-            supplier: foundSale.supplier,
-            invoiceDate: foundSale.invoiceDate.split('T')[0],
-            product: foundSale.product,
-            marka: foundSale.marka,
-            description: foundSale.description,
-            quantity: foundSale.quantity.toString(),
-            rate: foundSale.rate.toString(),
-            vatPercentage: foundSale.vatPercentage.toString(),
-            discount: foundSale.discount.toString(),
-            dueDate: foundSale.dueDate.split('T')[0],
+            customer: s.customer,
+            containerNo: s.containerNo,
+            supplier: s.supplier,
+            invoiceDate: (s.invoiceDate || '').split('T')[0],
+            product: s.product,
+            marka: s.marka,
+            description: s.description || '',
+            quantity: String(s.quantity ?? ''),
+            rate: String(s.rate ?? ''),
+            vatPercentage: String(s.vatPercentage ?? ''),
+            discount: String(s.discount ?? ''),
+            dueDate: (s.dueDate || '').split('T')[0],
           });
+          return;
         }
       }
-    } catch (error) {
+      // Fallback: fetch a wider page and find the sale locally
+      console.log('SaleDetails falling back to list search');
+      const listResp = await apiService.getSales(1, 1000);
+      if (listResp?.success && Array.isArray(listResp.data)) {
+        const found = (listResp.data as any[]).find((x) => (x?._id || x?.id) === saleId);
+        if (found) {
+          const s: any = found;
+          setSaleData(s);
+          setFormData({
+            customer: s.customer,
+            containerNo: s.containerNo,
+            supplier: s.supplier,
+            invoiceDate: (s.invoiceDate || '').split('T')[0],
+            product: s.product,
+            marka: s.marka,
+            description: s.description || '',
+            quantity: String(s.quantity ?? ''),
+            rate: String(s.rate ?? ''),
+            vatPercentage: String(s.vatPercentage ?? ''),
+            discount: String(s.discount ?? ''),
+            dueDate: (s.dueDate || '').split('T')[0],
+          });
+          return;
+        }
+      }
+      // If we reach here, no sale found
       showMessage({
         message: 'Error',
-        description: 'Failed to fetch sale details',
+        description: 'Sale not found',
         type: 'danger',
       });
+    } catch (error) {
+      console.log('SaleDetails error:', error);
+      showMessage({ message: 'Error', description: 'Failed to fetch sale details', type: 'danger' });
     } finally {
       setLoading(false);
     }
@@ -136,7 +167,7 @@ const SaleDetailsScreen = () => {
       };
       const response = await apiService.updateSale(saleId, updateData);
       if (response.success) {
-        setSale(response.data);
+        setSaleData(response.data);
         setEditing(false);
         showMessage({
           message: 'Success',
@@ -165,7 +196,7 @@ const SaleDetailsScreen = () => {
       case 'overdue':
         return { bg: colors.error + '20', text: colors.error, border: colors.error };
       default:
-        return { bg: colors.card, text: colors.textSecondary, border: colors.border };
+        return { bg: colors.surface, text: colors.onSurfaceVariant, border: colors.outline };
     }
   };
 
@@ -177,13 +208,13 @@ const SaleDetailsScreen = () => {
     );
   }
 
-  if (!sale) {
+  if (!saleData) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
-        <Card style={[styles.card, { backgroundColor: colors.card }]}>
+        <Card style={[styles.card, { backgroundColor: colors.surface }]}>
           <Card.Content>
-            <Title style={{ color: colors.text }}>Sale Not Found</Title>
-            <Paragraph style={{ color: colors.textSecondary }}>The sale you're looking for doesn't exist.</Paragraph>
+            <Title style={{ color: colors.onSurface }}>Sale Not Found</Title>
+            <Paragraph style={{ color: colors.onSurfaceVariant }}>The sale you're looking for doesn't exist.</Paragraph>
             <Button mode="contained" onPress={() => navigation.goBack()} style={styles.button}>
               Go Back
             </Button>
@@ -193,16 +224,16 @@ const SaleDetailsScreen = () => {
     );
   }
 
-  const statusVisual = getStatusVisual(sale.status);
+  const statusVisual = getStatusVisual(saleData.status);
 
   const FieldRow = ({ icon, label, value }: { icon: any; label: string; value: React.ReactNode }) => (
-    <View style={[styles.fieldRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <View style={[styles.fieldIcon, { backgroundColor: colors.card }]}>
-        <MaterialCommunityIcons name={icon} size={18} color={colors.textSecondary} />
+    <View style={[styles.fieldRow, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
+      <View style={[styles.fieldIcon, { backgroundColor: colors.surface }]}>
+        <MaterialCommunityIcons name={icon} size={18} color={colors.onSurfaceVariant} />
       </View>
       <View style={styles.fieldTexts}>
-        <Paragraph style={[styles.fieldLabel, { color: colors.textSecondary }]}>{label}</Paragraph>
-        <Paragraph style={[styles.fieldValue, { color: colors.text }]} numberOfLines={2}>
+        <Paragraph style={[styles.fieldLabel, { color: colors.onSurfaceVariant }]}>{label}</Paragraph>
+        <Paragraph style={[styles.fieldValue, { color: colors.onSurface }]} numberOfLines={2}>
           {value as any}
         </Paragraph>
       </View>
@@ -222,35 +253,35 @@ const SaleDetailsScreen = () => {
           <View style={[styles.hero, { backgroundColor: colors.primary }]}>
             <View style={styles.heroLeft}>
               <Paragraph style={styles.heroLabel}>Invoice</Paragraph>
-              <Title style={styles.heroTitle}>#{sale.invoiceNumber}</Title>
+              <Title style={styles.heroTitle}>#{saleData.invoiceNumber}</Title>
             </View>
             <Chip
               mode="flat"
               style={{ backgroundColor: statusVisual.bg }}
               textStyle={{ color: statusVisual.text, fontWeight: 'bold' }}
             >
-              {sale.status.toUpperCase().replace('_', ' ')}
+              {saleData.status.toUpperCase().replace('_', ' ')}
             </Chip>
           </View>
 
           {/* Summary Highlights */}
           <View style={styles.summaryRow}>
-            <View style={[styles.summaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Paragraph style={[styles.summaryLabel, { color: colors.textSecondary }]}>Customer</Paragraph>
-              <Title style={[styles.summaryValue, { color: colors.text }]}>{sale.customer}</Title>
+            <View style={[styles.summaryCard, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
+              <Paragraph style={[styles.summaryLabel, { color: colors.onSurfaceVariant }]}>Customer</Paragraph>
+              <Title style={[styles.summaryValue, { color: colors.onSurface }]}>{saleData.customer}</Title>
             </View>
-            <View style={[styles.summaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Paragraph style={[styles.summaryLabel, { color: colors.textSecondary }]}>Total Amount</Paragraph>
-              <Title style={[styles.summaryValue, { color: colors.text }]}>AED {sale.amount?.toLocaleString()}</Title>
+            <View style={[styles.summaryCard, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
+              <Paragraph style={[styles.summaryLabel, { color: colors.onSurfaceVariant }]}>Total Amount</Paragraph>
+              <Title style={[styles.summaryValue, { color: colors.onSurface }]}>AED {saleData.amount?.toLocaleString()}</Title>
             </View>
-            <View style={[styles.summaryCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Paragraph style={[styles.summaryLabel, { color: colors.textSecondary }]}>Due Date</Paragraph>
-              <Title style={[styles.summaryValue, { color: colors.text }]}>{new Date(sale.dueDate).toLocaleDateString()}</Title>
+            <View style={[styles.summaryCard, { backgroundColor: colors.surface, borderColor: colors.outline }]}>
+              <Paragraph style={[styles.summaryLabel, { color: colors.onSurfaceVariant }]}>Due Date</Paragraph>
+              <Title style={[styles.summaryValue, { color: colors.onSurface }]}>{new Date(saleData.dueDate).toLocaleDateString()}</Title>
             </View>
           </View>
 
           {/* Details Grid with Icons */}
-          <Card style={[styles.card, { backgroundColor: colors.card }]}> 
+          <Card style={[styles.card, { backgroundColor: colors.surface }]}> 
             <Card.Content>
               <View style={styles.grid}>
                 <FieldRow icon="account" label="Customer" value={editing ? (
@@ -260,7 +291,7 @@ const SaleDetailsScreen = () => {
                     mode="outlined"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : sale.customer} />
+                ) : saleData.customer} />
 
                 <FieldRow icon="truck" label="Container Number" value={editing ? (
                   <TextInput
@@ -269,7 +300,7 @@ const SaleDetailsScreen = () => {
                     mode="outlined"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : sale.containerNo} />
+                ) : saleData.containerNo} />
 
                 <FieldRow icon="factory" label="Supplier" value={editing ? (
                   <TextInput
@@ -278,7 +309,7 @@ const SaleDetailsScreen = () => {
                     mode="outlined"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : sale.supplier} />
+                ) : saleData.supplier} />
 
                 <FieldRow icon="package-variant" label="Product" value={editing ? (
                   <TextInput
@@ -287,7 +318,7 @@ const SaleDetailsScreen = () => {
                     mode="outlined"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : sale.product} />
+                ) : saleData.product} />
 
                 <FieldRow icon="cube" label="Marka" value={editing ? (
                   <TextInput
@@ -296,7 +327,7 @@ const SaleDetailsScreen = () => {
                     mode="outlined"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : sale.marka} />
+                ) : saleData.marka} />
 
                 <FieldRow icon="file-document" label="Description" value={editing ? (
                   <TextInput
@@ -307,7 +338,7 @@ const SaleDetailsScreen = () => {
                     numberOfLines={3}
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : sale.description || '-'} />
+                ) : saleData.description || '-'} />
 
                 <FieldRow icon="counter" label="Quantity" value={editing ? (
                   <TextInput
@@ -317,7 +348,7 @@ const SaleDetailsScreen = () => {
                     keyboardType="numeric"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : sale.quantity} />
+                ) : saleData.quantity} />
 
                 <FieldRow icon="currency-usd" label="Rate (AED)" value={editing ? (
                   <TextInput
@@ -327,7 +358,7 @@ const SaleDetailsScreen = () => {
                     keyboardType="numeric"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : `AED ${sale.rate?.toLocaleString()}`} />
+                ) : `AED ${saleData.rate?.toLocaleString()}`} />
 
                 <FieldRow icon="percent" label="VAT %" value={editing ? (
                   <TextInput
@@ -337,11 +368,11 @@ const SaleDetailsScreen = () => {
                     keyboardType="numeric"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : `${sale.vatPercentage}%`} />
+                ) : `${saleData.vatPercentage}%`} />
 
-                <FieldRow icon="cash" label="VAT Amount" value={`AED ${sale.vatAmount?.toLocaleString()}`} />
+                <FieldRow icon="cash" label="VAT Amount" value={`AED ${saleData.vatAmount?.toLocaleString()}`} />
 
-                <FieldRow icon="ticket-percent" label="Discount" value={`AED ${sale.discount?.toLocaleString()}`} />
+                <FieldRow icon="ticket-percent" label="Discount" value={`AED ${saleData.discount?.toLocaleString()}`} />
 
                 <FieldRow icon="calendar" label="Invoice Date" value={editing ? (
                   <TextInput
@@ -350,7 +381,7 @@ const SaleDetailsScreen = () => {
                     mode="outlined"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : new Date(sale.invoiceDate).toLocaleDateString()} />
+                ) : new Date(saleData.invoiceDate).toLocaleDateString()} />
 
                 <FieldRow icon="calendar-alert" label="Due Date" value={editing ? (
                   <TextInput
@@ -359,7 +390,7 @@ const SaleDetailsScreen = () => {
                     mode="outlined"
                     style={[styles.input, { backgroundColor: colors.surface }]}
                   />
-                ) : new Date(sale.dueDate).toLocaleDateString()} />
+                ) : new Date(saleData.dueDate).toLocaleDateString()} />
               </View>
             </Card.Content>
           </Card>

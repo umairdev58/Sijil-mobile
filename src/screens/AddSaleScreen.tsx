@@ -9,7 +9,7 @@ import {
   Title,
   TextInput,
   Button,
-  useTheme,
+  
   ActivityIndicator,
   Chip,
 } from 'react-native-paper';
@@ -17,27 +17,40 @@ import { useNavigation } from '@react-navigation/native';
 import { showMessage } from 'react-native-flash-message';
 import apiService, { Customer, Supplier } from '../services/api';
 import Header from '../components/Header';
+import { useTheme } from '../contexts/ThemeContext';
 
 const AddSaleScreen = () => {
   const [loading, setLoading] = useState(false);
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
-  const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
+  const { colors } = useTheme();
+  const [customersData, setCustomersData] = useState<Customer[]>([]);
+  const [suppliersData, setSuppliersData] = useState<Supplier[]>([]);
+  const [selectedCustomerData, setSelectedCustomerData] = useState<Customer | null>(null);
+  const [selectedSupplierData, setSelectedSupplierData] = useState<Supplier | null>(null);
+  const addDays = (dateString: string, days: number) => {
+    const d = new Date(dateString);
+    if (isNaN(d.getTime())) return '';
+    d.setDate(d.getDate() + days);
+    const year = d.getFullYear();
+    const month = `${d.getMonth() + 1}`.padStart(2, '0');
+    const day = `${d.getDate()}`.padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const initialInvoiceDate = new Date().toISOString().split('T')[0];
   const [formData, setFormData] = useState({
     customer: '',
     containerNo: '',
     supplier: '',
-    invoiceDate: new Date().toISOString().split('T')[0],
+    invoiceDate: initialInvoiceDate,
     product: '',
     marka: '',
     description: '',
     quantity: '',
     rate: '',
     vatPercentage: '0',
-    dueDate: '',
+    dueDate: addDays(initialInvoiceDate, 10),
   });
-  const theme = useTheme();
+  const [userEditedDueDate, setUserEditedDueDate] = useState(false);
   const navigation = useNavigation();
 
   useEffect(() => {
@@ -45,11 +58,19 @@ const AddSaleScreen = () => {
     fetchSuppliers();
   }, []);
 
+  // Keep due date 10 days after invoice date unless user edited due date manually
+  useEffect(() => {
+    if (!userEditedDueDate && formData.invoiceDate) {
+      setFormData(prev => ({ ...prev, dueDate: addDays(formData.invoiceDate, 10) }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.invoiceDate]);
+
   const fetchCustomers = async () => {
     try {
       const response = await apiService.getCustomers(1, 100);
       if (response.success) {
-        setCustomers(response.data);
+        setCustomersData(response.data);
       }
     } catch (error) {
       showMessage({
@@ -64,7 +85,7 @@ const AddSaleScreen = () => {
     try {
       const response = await apiService.getSuppliers(1, 100);
       if (response.success) {
-        setSuppliers(response.data);
+        setSuppliersData(response.data);
       }
     } catch (error) {
       showMessage({
@@ -122,33 +143,33 @@ const AddSaleScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <Header title="Add Sale" showBack />
       <ScrollView style={styles.scrollView}>
         <View style={styles.content}>
           <View style={styles.header}>
-            <Title style={styles.headerTitle}>Add New Sale</Title>
+            <Title style={[styles.headerTitle, { color: colors.onSurface } ]}>Add New Sale</Title>
           </View>
 
-          <Card style={styles.card}>
+          <Card style={[styles.card, { backgroundColor: colors.surface }]}>
         <Card.Content>
           <View style={styles.field}>
-            <Title style={styles.label}>Select Customer *</Title>
+            <Title style={[styles.label, { color: colors.onSurface } ]}>Select Customer *</Title>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.customerList}>
-              {customers.map((customer) => (
+              {customersData.map((customer) => (
                 <Chip
                   key={customer._id}
                   mode={formData.customer === customer.ename ? 'flat' : 'outlined'}
                   onPress={() => {
-                    setSelectedCustomer(customer);
+                    setSelectedCustomerData(customer);
                     setFormData({ ...formData, customer: customer.ename });
                   }}
                   style={[
                     styles.customerChip,
-                    formData.customer === customer.ename && { backgroundColor: theme.colors.primary },
+                    formData.customer === customer.ename && { backgroundColor: colors.primary },
                   ]}
                   textStyle={
-                    formData.customer === customer.ename ? { color: 'white' } : undefined
+                    formData.customer === customer.ename ? { color: colors.onPrimary } : undefined
                   }
                 >
                   {customer.ename}
@@ -162,28 +183,28 @@ const AddSaleScreen = () => {
             value={formData.containerNo}
             onChangeText={(text) => setFormData({ ...formData, containerNo: text })}
             mode="outlined"
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface }]}
           />
 
           <View style={styles.field}>
-            <Title style={styles.label}>Select Supplier *</Title>
+            <Title style={[styles.label, { color: colors.onSurface } ]}>Select Supplier *</Title>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.customerList}>
-              {suppliers.map((s) => {
+              {suppliersData.map((s) => {
                 const name = s.name || (s as any).ename || (s as any).uname || (s as any).companyName || 'Supplier';
                 return (
                   <Chip
                     key={s._id}
                     mode={formData.supplier === name ? 'flat' : 'outlined'}
                     onPress={() => {
-                      setSelectedSupplier(s);
+                      setSelectedSupplierData(s);
                       setFormData({ ...formData, supplier: name });
                     }}
                     style={[
                       styles.customerChip,
-                      formData.supplier === name && { backgroundColor: theme.colors.primary },
+                      formData.supplier === name && { backgroundColor: colors.primary },
                     ]}
                     textStyle={
-                      formData.supplier === name ? { color: 'white' } : undefined
+                      formData.supplier === name ? { color: colors.onPrimary } : undefined
                     }
                   >
                     {name}
@@ -196,10 +217,13 @@ const AddSaleScreen = () => {
           <TextInput
             label="Invoice Date *"
             value={formData.invoiceDate}
-            onChangeText={(text) => setFormData({ ...formData, invoiceDate: text })}
+            onChangeText={(text) => {
+              setFormData({ ...formData, invoiceDate: text });
+              // If user had cleared custom edit, keep respecting auto update
+            }}
             mode="outlined"
             placeholder="YYYY-MM-DD"
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface }]}
           />
 
           <TextInput
@@ -207,7 +231,7 @@ const AddSaleScreen = () => {
             value={formData.product}
             onChangeText={(text) => setFormData({ ...formData, product: text })}
             mode="outlined"
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface }]}
           />
 
           <TextInput
@@ -215,7 +239,7 @@ const AddSaleScreen = () => {
             value={formData.marka}
             onChangeText={(text) => setFormData({ ...formData, marka: text })}
             mode="outlined"
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface }]}
           />
 
           <TextInput
@@ -225,7 +249,7 @@ const AddSaleScreen = () => {
             mode="outlined"
             multiline
             numberOfLines={3}
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface }]}
           />
 
           <TextInput
@@ -234,7 +258,7 @@ const AddSaleScreen = () => {
             onChangeText={(text) => setFormData({ ...formData, quantity: text })}
             mode="outlined"
             keyboardType="numeric"
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface }]}
           />
 
           <TextInput
@@ -243,7 +267,7 @@ const AddSaleScreen = () => {
             onChangeText={(text) => setFormData({ ...formData, rate: text })}
             mode="outlined"
             keyboardType="numeric"
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface }]}
           />
 
           <TextInput
@@ -252,17 +276,20 @@ const AddSaleScreen = () => {
             onChangeText={(text) => setFormData({ ...formData, vatPercentage: text })}
             mode="outlined"
             keyboardType="numeric"
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface }]}
           />
 
 
           <TextInput
             label="Due Date *"
             value={formData.dueDate}
-            onChangeText={(text) => setFormData({ ...formData, dueDate: text })}
+            onChangeText={(text) => {
+              setUserEditedDueDate(true);
+              setFormData({ ...formData, dueDate: text });
+            }}
             mode="outlined"
             placeholder="YYYY-MM-DD"
-            style={styles.input}
+            style={[styles.input, { backgroundColor: colors.surface }]}
           />
 
           <Button

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Title, Paragraph, TextInput, Button, ActivityIndicator } from 'react-native-paper';
+import { useTheme } from '../contexts/ThemeContext';
 import { useNavigation } from '@react-navigation/native';
 import Header from '../components/Header';
-import { useTheme as useAppTheme } from '../contexts/ThemeContext';
 import apiService from '../services/api';
 import { showMessage } from 'react-native-flash-message';
 
 const AddSupplierScreen = () => {
-  const { colors } = useAppTheme();
+  const { colors } = useTheme();
   const navigation = useNavigation();
   const [form, setForm] = useState({ name: '', email: '', number: '', trn: '' });
   const [submitting, setSubmitting] = useState(false);
@@ -95,8 +95,8 @@ const AddSupplierScreen = () => {
 const createStyles = (colors: any) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { flex: 1, padding: 16 },
-  title: { fontSize: 24, fontWeight: 'bold', color: colors.text, marginBottom: 4 },
-  subtitle: { fontSize: 16, color: colors.textSecondary, marginBottom: 16 },
+  title: { fontSize: 24, fontWeight: 'bold', color: colors.onSurface, marginBottom: 4 },
+  subtitle: { fontSize: 16, color: colors.onSurfaceVariant, marginBottom: 16 },
   input: { marginBottom: 12, backgroundColor: colors.surface },
 });
 
