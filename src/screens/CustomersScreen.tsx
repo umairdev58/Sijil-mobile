@@ -287,7 +287,7 @@ const CustomersScreen = () => {
           selected={statusFilter === 'all'}
           onPress={() => setStatusFilter('all')}
           style={[styles.filterChip, statusFilter === 'all' && styles.filterChipSelected]}
-          textStyle={[statusFilter === 'all' && styles.filterChipTextSelected]}
+          textStyle={[styles.filterChipTextUnselected, statusFilter === 'all' && styles.filterChipTextSelected]}
         >
           All
         </Chip>
@@ -295,7 +295,7 @@ const CustomersScreen = () => {
           selected={statusFilter === 'active'}
           onPress={() => setStatusFilter('active')}
           style={[styles.filterChip, statusFilter === 'active' && styles.filterChipSelected]}
-          textStyle={[statusFilter === 'active' && styles.filterChipTextSelected]}
+          textStyle={[styles.filterChipTextUnselected, statusFilter === 'active' && styles.filterChipTextSelected]}
         >
           Active
         </Chip>
@@ -303,7 +303,7 @@ const CustomersScreen = () => {
           selected={statusFilter === 'inactive'}
           onPress={() => setStatusFilter('inactive')}
           style={[styles.filterChip, statusFilter === 'inactive' && styles.filterChipSelected]}
-          textStyle={[statusFilter === 'inactive' && styles.filterChipTextSelected]}
+          textStyle={[styles.filterChipTextUnselected, statusFilter === 'inactive' && styles.filterChipTextSelected]}
         >
           Inactive
         </Chip>
@@ -584,6 +584,10 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   filterChipSelected: {
     backgroundColor: colors.primary,
+  },
+  filterChipTextUnselected: {
+    color: colors.primary,
+    fontWeight: '600',
   },
   filterChipTextSelected: {
     color: 'white',

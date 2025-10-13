@@ -59,7 +59,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
 
   // Form state
   const [formData, setFormData] = useState({
-    amount_pkr: '',
+    amount_aed: '',
     conversion_rate: '',
     agent: '',
     note: '',
@@ -106,13 +106,13 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
 
   const handleAddInvoice = async () => {
     try {
-      if (!formData.amount_pkr || !formData.conversion_rate || !formData.agent) {
+      if (!formData.amount_aed || !formData.conversion_rate || !formData.agent) {
         Alert.alert('Error', 'Please fill in all required fields');
         return;
       }
 
       const invoiceData = {
-        amount_pkr: parseFloat(formData.amount_pkr),
+        amount_aed: parseFloat(formData.amount_aed),
         conversion_rate: parseFloat(formData.conversion_rate),
         agent: formData.agent,
         invoice_date: new Date().toISOString().split('T')[0],
@@ -202,7 +202,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
 
   const resetForm = () => {
     setFormData({
-      amount_pkr: '',
+      amount_aed: '',
       conversion_rate: '',
       agent: '',
       note: '',
@@ -222,7 +222,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
   };
 
   const formatAmount = (amount: number) => {
-    return `PKR ${amount.toLocaleString()}`;
+    return `AED ${amount.toLocaleString()}`;
   };
 
   const formatAED = (amount: number) => {
@@ -250,13 +250,13 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
   };
 
   const renderInvoice = (invoice: DubaiTransportInvoice) => (
-    <Card key={invoice._id} style={styles.invoiceCard}>
+    <Card key={invoice._id} style={[styles.invoiceCard, { backgroundColor: colors.surface }]}>
       <Card.Content>
         <View style={styles.invoiceHeader}>
           <View style={styles.invoiceInfo}>
-            <Title style={styles.invoiceNumber}>{invoice.invoice_number}</Title>
-            <Paragraph style={styles.invoiceAgent}>{invoice.agent}</Paragraph>
-            <Paragraph style={styles.invoiceDate}>{formatDate(invoice.invoice_date)}</Paragraph>
+            <Title style={[styles.invoiceNumber, { color: colors.onSurface }]}>{invoice.invoice_number}</Title>
+            <Paragraph style={[styles.invoiceAgent, { color: colors.onSurfaceVariant }]}>{invoice.agent}</Paragraph>
+            <Paragraph style={[styles.invoiceDate, { color: colors.onSurfaceVariant }]}>{formatDate(invoice.invoice_date)}</Paragraph>
           </View>
           <View style={styles.invoiceAmount}>
             <Chip
@@ -269,17 +269,17 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
             >
               {invoice.status.replace('_', ' ').toUpperCase()}
             </Chip>
-            <Title style={styles.amountText}>
+            <Title style={[styles.amountText, { color: colors.onSurface }]}>
               {formatAmount(invoice.amount_pkr)}
             </Title>
-            <Paragraph style={styles.aedAmount}>
+            <Paragraph style={[styles.aedAmount, { color: colors.onSurfaceVariant }]}>
               {formatAED(invoice.amount_aed)}
             </Paragraph>
           </View>
         </View>
         
         {invoice.note && (
-          <Paragraph style={styles.noteText}>{invoice.note}</Paragraph>
+          <Paragraph style={[styles.noteText, { color: colors.onSurfaceVariant }]}>{invoice.note}</Paragraph>
         )}
 
         <View style={styles.invoiceActions}>
@@ -288,6 +288,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
             onPress={() => handleViewHistory(invoice)}
             icon="history"
             style={styles.actionButton}
+            labelStyle={{ color: colors.primary }}
           >
             History
           </Button>
@@ -348,26 +349,26 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
         }
       >
         {/* Header */}
-        <Card style={styles.headerCard}>
+        <Card style={[styles.headerCard, { backgroundColor: colors.surfaceVariant, borderColor: colors.outline }]}>
           <Card.Content>
-            <Title style={[styles.headerTitle, { color: colors.primary }]}>
+            <Title style={[styles.headerTitle, { color: colors.onSurface }]}>
               Dubai Transport Invoices
             </Title>
-            <Paragraph style={styles.headerSubtitle}>
+            <Paragraph style={[styles.headerSubtitle, { color: colors.onSurfaceVariant }]}>
               Manage Dubai transport expenses
             </Paragraph>
           </Card.Content>
         </Card>
 
         {/* Search and Filters */}
-        <Card style={styles.filterCard}>
+        <Card style={[styles.filterCard, { backgroundColor: colors.surface }]}>
           <Card.Content>
             <View style={styles.searchRow}>
               <Searchbar
                 placeholder="Search invoices..."
                 onChangeText={setSearchQuery}
                 value={searchQuery}
-                style={[styles.searchbar, { flex: 1 }]}
+                style={[styles.searchbar, { flex: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.outline }]}
                 placeholderTextColor={colors.onSurfaceVariant}
                 inputStyle={{ color: colors.onSurface }}
                 iconColor={colors.primary}
@@ -378,6 +379,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
                 icon={showFilters ? 'chevron-up' : 'tune'}
                 compact
                 style={styles.filterToggleBtn}
+                labelStyle={{ color: colors.primary }}
               >
                 Filters
               </Button>
@@ -394,6 +396,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
                   { value: 'paid', label: 'Paid' },
                 ]}
                 style={styles.segmentedButtons}
+                theme={{ colors: { onSurface: colors.primary, secondaryContainer: colors.primary, onSecondaryContainer: 'white' } }}
               />
             </View>
 
@@ -413,6 +416,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
                     icon="calendar"
                     style={styles.dateButton}
                     compact
+                    labelStyle={{ color: colors.primary }}
                   >
                     {dateFrom ? formatDate(dateFrom.toISOString()) : 'From Date'}
                   </Button>
@@ -423,6 +427,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
                     icon="calendar"
                     style={styles.dateButton}
                     compact
+                    labelStyle={{ color: colors.primary }}
                   >
                     {dateTo ? formatDate(dateTo.toISOString()) : 'To Date'}
                   </Button>
@@ -439,6 +444,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
                       }}
                       icon="close"
                       compact
+                      labelStyle={{ color: colors.primary }}
                     >
                       Clear
                     </Button>
@@ -461,15 +467,15 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
               </Card.Content>
             </Card>
           ) : invoices.length === 0 ? (
-            <Card style={styles.emptyCard}>
+            <Card style={[styles.emptyCard, { backgroundColor: colors.surface }]}>
               <Card.Content style={styles.emptyContent}>
                 <MaterialCommunityIcons
                   name="truck-fast-outline"
                   size={64}
                   color={colors.onSurfaceVariant}
                 />
-                <Title style={styles.emptyTitle}>No Invoices Found</Title>
-                <Paragraph style={styles.emptySubtitle}>
+                <Title style={[styles.emptyTitle, { color: colors.onSurface }]}>No Invoices Found</Title>
+                <Paragraph style={[styles.emptySubtitle, { color: colors.onSurfaceVariant }]}>
                   {searchQuery || filterStatus !== 'all' || filterAgent || dateFrom || dateTo
                     ? 'Try adjusting your filters'
                     : 'Add your first Dubai transport invoice to get started'}
@@ -491,15 +497,19 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
 
       {/* Add Invoice Dialog */}
       <Portal>
-        <Dialog visible={showAddDialog} onDismiss={() => setShowAddDialog(false)}>
-          <Dialog.Title>Add New Dubai Transport Invoice</Dialog.Title>
+        <Dialog visible={showAddDialog} onDismiss={() => setShowAddDialog(false)} style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]}>
+          <Dialog.Title style={[styles.dialogTitle, { borderBottomColor: colors.outline, color: colors.onSurface }]}>Add New Dubai Transport Invoice</Dialog.Title>
           <Dialog.Content>
             <TextInput
-              label="Amount (PKR) *"
-              value={formData.amount_pkr}
-              onChangeText={(text) => setFormData({ ...formData, amount_pkr: text })}
+              label="Amount (AED) *"
+              value={formData.amount_aed}
+              onChangeText={(text) => setFormData({ ...formData, amount_aed: text })}
               keyboardType="numeric"
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]} 
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <TextInput
@@ -507,14 +517,22 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
               value={formData.conversion_rate}
               onChangeText={(text) => setFormData({ ...formData, conversion_rate: text })}
               keyboardType="numeric"
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <TextInput
               label="Agent *"
               value={formData.agent}
               onChangeText={(text) => setFormData({ ...formData, agent: text })}
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <TextInput
@@ -523,11 +541,15 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
               onChangeText={(text) => setFormData({ ...formData, note: text })}
               multiline
               numberOfLines={3}
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
           </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setShowAddDialog(false)}>Cancel</Button>
+          <Dialog.Actions style={[styles.dialogActions, { borderTopColor: colors.outline }]}>
+            <Button onPress={() => setShowAddDialog(false)} labelStyle={{ color: colors.primary }}>Cancel</Button>
             <Button onPress={handleAddInvoice}>Add</Button>
           </Dialog.Actions>
         </Dialog>
@@ -538,12 +560,12 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
         <Dialog 
           visible={showPaymentDialog} 
           onDismiss={() => setShowPaymentDialog(false)}
-          style={styles.modernDialog}
+          style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]} 
         >
-          <Dialog.Title style={styles.dialogTitle}>
+          <Dialog.Title style={[styles.dialogTitle, { borderBottomColor: colors.outline, color: colors.onSurface }]}> 
             <View style={styles.dialogTitleContainer}>
               <IconButton icon="credit-card-plus" size={20} iconColor={colors.primary} />
-              <Text style={styles.dialogTitleText}>Add Payment</Text>
+              <Text style={[styles.dialogTitleText, { color: colors.onSurface }]}>Add Payment</Text>
             </View>
           </Dialog.Title>
           <Dialog.Content style={styles.dialogContent}>
@@ -552,7 +574,11 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
               value={paymentData.amount}
               onChangeText={(text) => setPaymentData({ ...paymentData, amount: text })}
               keyboardType="numeric"
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <SegmentedButtons
@@ -563,6 +589,7 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
                 { value: 'full', label: 'Full' },
               ]}
               style={styles.dialogSegmentedButtons}
+              theme={{ colors: { onSurface: colors.primary, secondaryContainer: colors.primary, onSecondaryContainer: 'white' } }}
             />
             
             <TextInput
@@ -571,15 +598,20 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
               onChangeText={(text) => setPaymentData({ ...paymentData, note: text })}
               multiline
               numberOfLines={3}
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
           </Dialog.Content>
-          <Dialog.Actions style={styles.dialogActions}>
+          <Dialog.Actions style={[styles.dialogActions, { borderTopColor: colors.outline }]}>
             <Button 
               mode="outlined"
               onPress={() => setShowPaymentDialog(false)}
               style={styles.dialogButton}
               icon="close-circle-outline"
+              labelStyle={{ color: colors.primary }}
             >
               Cancel
             </Button>
@@ -597,29 +629,38 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
 
       {/* Payment History Dialog */}
       <Portal>
-        <Dialog visible={showHistoryDialog} onDismiss={() => setShowHistoryDialog(false)}>
-          <Dialog.Title>Payment History</Dialog.Title>
+        <Dialog visible={showHistoryDialog} onDismiss={() => setShowHistoryDialog(false)} style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]}>
+          <Dialog.Title style={[styles.dialogTitle, { borderBottomColor: colors.outline, color: colors.onSurface }]}>Payment History</Dialog.Title>
           <Dialog.Content>
             <ScrollView style={styles.historyScrollView}>
               {paymentHistory.length === 0 ? (
-                <Paragraph>No payment history available</Paragraph>
+                <Paragraph style={{ color: colors.onSurfaceVariant }}>No payment history available</Paragraph>
               ) : (
                 paymentHistory.map((payment) => (
-                  <Card key={payment._id} style={styles.paymentCard}>
+                  <Card key={payment._id} style={[styles.paymentCard, { backgroundColor: colors.surface }] }>
                     <Card.Content>
                       <View style={styles.paymentHeader}>
-                        <Paragraph style={styles.paymentAmount}>
+                        <Paragraph style={[styles.paymentAmount, { color: colors.onSurface }] }>
                           {formatAmount(payment.amount)}
                         </Paragraph>
-                        <Chip style={styles.paymentTypeChip}>
-                          {payment.payment_type.toUpperCase()}
-                        </Chip>
+                        {((payment as any).payment_type || (payment as any).paymentType) && (
+                          <Chip style={styles.paymentTypeChip}>
+                            {(((payment as any).payment_type || (payment as any).paymentType) as string)
+                              .toString()
+                              .replace('_', ' ')
+                              .toUpperCase()}
+                          </Chip>
+                        )}
                       </View>
-                      <Paragraph style={styles.paymentDate}>
-                        {formatDate(payment.payment_date)}
+                      <Paragraph style={[styles.paymentDate, { color: colors.onSurfaceVariant }] }>
+                        {(() => {
+                          const raw = (payment as any).payment_date || (payment as any).paymentDate;
+                          const d = raw ? new Date(raw) : null;
+                          return d && !isNaN(d.getTime()) ? d.toLocaleDateString() : '-';
+                        })()}
                       </Paragraph>
                       {payment.note && (
-                        <Paragraph style={styles.paymentNote}>{payment.note}</Paragraph>
+                        <Paragraph style={[styles.paymentNote, { color: colors.onSurfaceVariant }]}>{payment.note}</Paragraph>
                       )}
                     </Card.Content>
                   </Card>
@@ -627,8 +668,8 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
               )}
             </ScrollView>
           </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setShowHistoryDialog(false)}>Close</Button>
+          <Dialog.Actions style={[styles.dialogActions, { borderTopColor: colors.outline }]}>
+            <Button onPress={() => setShowHistoryDialog(false)} labelStyle={{ color: colors.primary }}>Close</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>

@@ -4,7 +4,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Buffer } from 'buffer';
 
-const API_BASE_URL = 'http://192.168.10.79:8000/api'; // Your computer's IP address
+const API_BASE_URL = 'http://192.168.10.87:8000/api'; // Your computer's IP address
 // const API_BASE_URL = 'http://13.233.143.160/api'; // EC2 IP address
 // const API_BASE_URL = 'http://10.0.2.2:8000/api'; // For Android emulator
 // const API_BASE_URL = 'http://localhost:8000/api'; // For iOS simulator
@@ -674,7 +674,11 @@ class ApiService {
     invoice_date: string;
     note?: string;
   }): Promise<ApiResponse<FreightInvoice>> {
-    const response: AxiosResponse = await this.api.post('/freight-invoices', invoiceData);
+    const payload = {
+      ...invoiceData,
+      due_date: (invoiceData as any).due_date || invoiceData.invoice_date,
+    } as any;
+    const response: AxiosResponse = await this.api.post('/freight-invoices', payload);
     return response.data;
   }
 
@@ -706,12 +710,18 @@ class ApiService {
       paymentDate: paymentData.payment_date,
       notes: paymentData.note,
     } as any;
-    const response: AxiosResponse = await this.api.post(`/freight-invoices/${id}/payment`, mapped);
+    const token = await AsyncStorage.getItem('token');
+    const response: AxiosResponse = await this.api.post(`/freight-invoices/${id}/payment`, mapped, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return response.data;
   }
 
   async getFreightPaymentHistory(id: string): Promise<ApiResponse<FreightPayment[]>> {
-    const response: AxiosResponse = await this.api.get(`/freight-invoices/${id}/payments`);
+    const token = await AsyncStorage.getItem('token');
+    const response: AxiosResponse = await this.api.get(`/freight-invoices/${id}/payments`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return response.data;
   }
 
@@ -770,12 +780,18 @@ class ApiService {
       paymentDate: paymentData.payment_date,
       notes: paymentData.note,
     } as any;
-    const response: AxiosResponse = await this.api.post(`/transport-invoices/${id}/payment`, mapped);
+    const token = await AsyncStorage.getItem('token');
+    const response: AxiosResponse = await this.api.post(`/transport-invoices/${id}/payment`, mapped, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return response.data;
   }
 
   async getTransportPaymentHistory(id: string): Promise<ApiResponse<TransportPayment[]>> {
-    const response: AxiosResponse = await this.api.get(`/transport-invoices/${id}/payments`);
+    const token = await AsyncStorage.getItem('token');
+    const response: AxiosResponse = await this.api.get(`/transport-invoices/${id}/payments`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return response.data;
   }
 
@@ -829,17 +845,24 @@ class ApiService {
     note?: string;
   }): Promise<ApiResponse<DubaiTransportPayment>> {
     const mapped = {
-      amount: paymentData.amount,
+      amount_aed: paymentData.amount,
       paymentType: paymentData.payment_type,
       paymentDate: paymentData.payment_date,
       notes: paymentData.note,
+      paymentMethod: 'cash',
     } as any;
-    const response: AxiosResponse = await this.api.post(`/dubai-transport-invoices/${id}/payment`, mapped);
+    const token = await AsyncStorage.getItem('token');
+    const response: AxiosResponse = await this.api.post(`/dubai-transport-invoices/${id}/payments`, mapped, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return response.data;
   }
 
   async getDubaiTransportPaymentHistory(id: string): Promise<ApiResponse<DubaiTransportPayment[]>> {
-    const response: AxiosResponse = await this.api.get(`/dubai-transport-invoices/${id}/payments`);
+    const token = await AsyncStorage.getItem('token');
+    const response: AxiosResponse = await this.api.get(`/dubai-transport-invoices/${id}/payments`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return response.data;
   }
 
@@ -893,82 +916,25 @@ class ApiService {
     note?: string;
   }): Promise<ApiResponse<DubaiClearancePayment>> {
     const mapped = {
-      amount: paymentData.amount,
+      amount_aed: paymentData.amount,
       paymentType: paymentData.payment_type,
       paymentDate: paymentData.payment_date,
       notes: paymentData.note,
+      paymentMethod: 'cash',
     } as any;
-    const response: AxiosResponse = await this.api.post(`/dubai-clearance-invoices/${id}/payment`, mapped);
+    const token = await AsyncStorage.getItem('token');
+    const response: AxiosResponse = await this.api.post(`/dubai-clearance-invoices/${id}/payments`, mapped, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return response.data;
   }
 
   async getDubaiClearancePaymentHistory(id: string): Promise<ApiResponse<DubaiClearancePayment[]>> {
-    const response: AxiosResponse = await this.api.get(`/dubai-clearance-invoices/${id}/payments`);
+    const token = await AsyncStorage.getItem('token');
+    const response: AxiosResponse = await this.api.get(`/dubai-clearance-invoices/${id}/payments`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
     return response.data;
-  }
-
-  // Container Statement endpoints
-  async getContainerStatement(containerNo: string): Promise<ApiResponse<ContainerStatement>> {
-    const response: AxiosResponse = await this.api.get(`/container-statements/${containerNo}`);
-    return response.data;
-  }
-
-  async getAllContainerStatements(page = 1, limit = 20): Promise<{ success: boolean; data: ContainerStatement[]; pagination: any }> {
-    const response: AxiosResponse = await this.api.get(`/container-statements?page=${page}&limit=${limit}`);
-    return response.data;
-  }
-
-  async createContainerStatement(statementData: {
-    containerNo: string;
-    products: ContainerStatementProduct[];
-    expenses: ContainerStatementExpense[];
-  }): Promise<ApiResponse<ContainerStatement>> {
-    const response: AxiosResponse = await this.api.post('/container-statements', statementData);
-    return response.data;
-  }
-
-  async addContainerStatementExpense(statementId: string, expenseData: {
-    description: string;
-    amount: number;
-  }): Promise<ApiResponse<ContainerStatement>> {
-    const response: AxiosResponse = await this.api.post(`/container-statements/${statementId}/expenses`, expenseData);
-    return response.data;
-  }
-
-  async removeContainerStatementExpense(statementId: string, expenseId: string): Promise<ApiResponse<ContainerStatement>> {
-    const response: AxiosResponse = await this.api.delete(`/container-statements/${statementId}/expenses/${expenseId}`);
-    return response.data;
-  }
-
-  async downloadContainerStatementPDF(containerNo: string): Promise<void> {
-    try {
-      const response: AxiosResponse = await this.api.get(`/container-statements/${containerNo}/pdf`, {
-        responseType: 'arraybuffer'
-      });
-      
-      // Create a temporary file path
-      const fileName = `container-statement-${containerNo}.pdf`;
-      const fileUri = FileSystem.documentDirectory + fileName;
-      
-      // Convert arraybuffer to base64 using Buffer
-      const buffer = Buffer.from(response.data);
-      const base64Data = buffer.toString('base64');
-      
-      // Write file using FileSystem with base64 encoding
-      await FileSystem.writeAsStringAsync(fileUri, base64Data, {
-        encoding: 'base64',
-      });
-      
-      // Check if sharing is available and share the file
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(fileUri);
-      } else {
-        throw new Error('Sharing is not available on this device');
-      }
-    } catch (error) {
-      console.error('Error downloading PDF:', error);
-      throw error;
-    }
   }
 
 }

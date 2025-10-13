@@ -119,7 +119,7 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
         note: formData.note || undefined,
       };
 
-      const response = await apiService.createFreightInvoice(invoiceData);
+      const response = await apiService.createFreightInvoice({ ...invoiceData, due_date: invoiceData.invoice_date } as any);
       if (response.success) {
         setShowAddDialog(false);
         resetForm();
@@ -153,9 +153,15 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
         loadInvoices();
         Alert.alert('Success', 'Payment added successfully');
       }
-    } catch (error) {
-      console.error('Error adding payment:', error);
-      Alert.alert('Error', 'Failed to add payment');
+    } catch (error: any) {
+      const backendMsg = error?.response?.data?.error || error?.response?.data?.message;
+      console.error('Error adding payment:', {
+        err: error?.message,
+        status: error?.response?.status,
+        data: error?.response?.data,
+        invoiceIdTried: selectedInvoice?._id,
+      });
+      Alert.alert('Error', backendMsg ? `Failed to add payment: ${backendMsg}` : 'Failed to add payment');
     }
   };
 
@@ -249,13 +255,13 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
   };
 
   const renderInvoice = (invoice: FreightInvoice) => (
-    <Card key={invoice._id} style={styles.invoiceCard}>
+    <Card key={invoice._id} style={[styles.invoiceCard, { backgroundColor: colors.surface }]}>
       <Card.Content>
         <View style={styles.invoiceHeader}>
           <View style={styles.invoiceInfo}>
-            <Title style={styles.invoiceNumber}>{invoice.invoice_number}</Title>
-            <Paragraph style={styles.invoiceAgent}>{invoice.agent}</Paragraph>
-            <Paragraph style={styles.invoiceDate}>{formatDate(invoice.invoice_date)}</Paragraph>
+            <Title style={[styles.invoiceNumber, { color: colors.onSurface }]}>{invoice.invoice_number}</Title>
+            <Paragraph style={[styles.invoiceAgent, { color: colors.onSurfaceVariant }]}>{invoice.agent}</Paragraph>
+            <Paragraph style={[styles.invoiceDate, { color: colors.onSurfaceVariant }]}>{formatDate(invoice.invoice_date)}</Paragraph>
           </View>
           <View style={styles.invoiceAmount}>
             <Chip
@@ -268,17 +274,17 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
             >
               {invoice.status.replace('_', ' ').toUpperCase()}
             </Chip>
-            <Title style={styles.amountText}>
+            <Title style={[styles.amountText, { color: colors.onSurface }]}>
               {formatAmount(invoice.amount_pkr)}
             </Title>
-            <Paragraph style={styles.aedAmount}>
+            <Paragraph style={[styles.aedAmount, { color: colors.onSurfaceVariant }]}>
               {formatAED(invoice.amount_aed)}
             </Paragraph>
           </View>
         </View>
         
         {invoice.note && (
-          <Paragraph style={styles.noteText}>{invoice.note}</Paragraph>
+          <Paragraph style={[styles.noteText, { color: colors.onSurfaceVariant }]}>{invoice.note}</Paragraph>
         )}
 
         <View style={styles.invoiceActions}>
@@ -347,26 +353,26 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
         }
       >
         {/* Header */}
-        <Card style={styles.headerCard}>
+        <Card style={[styles.headerCard, { backgroundColor: colors.surface }]}>
           <Card.Content>
             <Title style={[styles.headerTitle, { color: colors.primary }]}>
               Freight Invoices
             </Title>
-            <Paragraph style={styles.headerSubtitle}>
+            <Paragraph style={[styles.headerSubtitle, { color: colors.onSurfaceVariant }]}>
               Manage Pakistan freight expenses
             </Paragraph>
           </Card.Content>
         </Card>
 
         {/* Search and Filters */}
-        <Card style={styles.filterCard}>
+        <Card style={[styles.filterCard, { backgroundColor: colors.surface }]}>
           <Card.Content>
             <View style={styles.searchRow}>
               <Searchbar
                 placeholder="Search invoices..."
                 onChangeText={setSearchQuery}
                 value={searchQuery}
-                style={[styles.searchbar, { flex: 1 }]}
+                style={[styles.searchbar, { flex: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.outline }]}
                 placeholderTextColor={colors.onSurfaceVariant}
                 inputStyle={{ color: colors.onSurface }}
                 iconColor={colors.primary}
@@ -393,6 +399,7 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
                   { value: 'paid', label: 'Paid' },
                 ]}
                 style={styles.segmentedButtons}
+                theme={{ colors: { onSurface: colors.primary, secondaryContainer: colors.primary, onSecondaryContainer: 'white' } }}
               />
             </View>
 
@@ -459,21 +466,23 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
         {/* Invoices List */}
         <View style={styles.invoicesContainer}>
           {loading ? (
-            <Card style={styles.loadingCard}>
+            <Card style={[styles.loadingCard, { backgroundColor: colors.surface }]}>
               <Card.Content>
                 <Paragraph>Loading invoices...</Paragraph>
               </Card.Content>
             </Card>
           ) : invoices.length === 0 ? (
-            <Card style={styles.emptyCard}>
+            <Card style={[styles.emptyCard, { backgroundColor: colors.surface }]}>
               <Card.Content style={styles.emptyContent}>
                 <MaterialCommunityIcons
                   name="truck-delivery-outline"
                   size={64}
                   color={colors.onSurfaceVariant}
                 />
-                <Title style={styles.emptyTitle}>No Invoices Found</Title>
-                <Paragraph style={styles.emptySubtitle}>
+                <Title style={[styles.emptyTitle, { color: colors.onSurface }]}>
+                  No Invoices Found
+                </Title>
+                <Paragraph style={[styles.emptySubtitle, { color: colors.onSurfaceVariant }]}>
                   {searchQuery || filterStatus !== 'all' || filterAgent || dateFrom || dateTo
                     ? 'Try adjusting your filters'
                     : 'Add your first freight invoice to get started'}
@@ -495,8 +504,10 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
 
       {/* Add Invoice Dialog */}
       <Portal>
-        <Dialog visible={showAddDialog} onDismiss={() => setShowAddDialog(false)}>
-          <Dialog.Title>Add New Freight Invoice</Dialog.Title>
+        <Dialog visible={showAddDialog} onDismiss={() => setShowAddDialog(false)} style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]}>
+          <Dialog.Title style={[styles.dialogTitle, { borderBottomColor: colors.outline, color: colors.onSurface }]}>
+            Add New Freight Invoice
+          </Dialog.Title>
           <Dialog.Content>
             <TextInput
               label="Amount (PKR) *"
@@ -546,8 +557,8 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
               placeholderTextColor={colors.onSurfaceVariant}
             />
           </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setShowAddDialog(false)}>Cancel</Button>
+          <Dialog.Actions style={[styles.dialogActions, { borderTopColor: colors.outline }]}>
+            <Button onPress={() => setShowAddDialog(false)} labelStyle={{ color: colors.primary }}>Cancel</Button>
             <Button onPress={handleAddInvoice}>Add</Button>
           </Dialog.Actions>
         </Dialog>
@@ -558,12 +569,12 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
         <Dialog 
           visible={showPaymentDialog} 
           onDismiss={() => setShowPaymentDialog(false)}
-          style={styles.modernDialog}
+          style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]}
         >
-          <Dialog.Title style={styles.dialogTitle}>
+          <Dialog.Title style={[styles.dialogTitle, { borderBottomColor: colors.outline }]}>
             <View style={styles.dialogTitleContainer}>
               <IconButton icon="credit-card-plus" size={20} iconColor={colors.primary} />
-              <Text style={styles.dialogTitleText}>Add Payment</Text>
+              <Text style={[styles.dialogTitleText, { color: colors.onSurface }]}>Add Payment</Text>
             </View>
           </Dialog.Title>
           <Dialog.Content style={styles.dialogContent}>
@@ -587,6 +598,7 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
                 { value: 'full', label: 'Full' },
               ]}
               style={styles.dialogSegmentedButtons}
+              theme={{ colors: { onSurface: colors.primary, secondaryContainer: colors.primary, onSecondaryContainer: 'white' } }}
             />
             
             <TextInput
@@ -602,12 +614,13 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
               placeholderTextColor={colors.onSurfaceVariant}
             />
           </Dialog.Content>
-          <Dialog.Actions style={styles.dialogActions}>
+          <Dialog.Actions style={[styles.dialogActions, { borderTopColor: colors.outline }]}>
             <Button 
               mode="outlined"
               onPress={() => setShowPaymentDialog(false)}
               style={styles.dialogButton}
               icon="close-circle-outline"
+              labelStyle={{ color: colors.primary }}
             >
               Cancel
             </Button>
@@ -625,29 +638,38 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
 
       {/* Payment History Dialog */}
       <Portal>
-        <Dialog visible={showHistoryDialog} onDismiss={() => setShowHistoryDialog(false)}>
-          <Dialog.Title>Payment History</Dialog.Title>
+        <Dialog visible={showHistoryDialog} onDismiss={() => setShowHistoryDialog(false)} style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]}>
+          <Dialog.Title style={[styles.dialogTitle, { borderBottomColor: colors.outline, color: colors.onSurface }]}>Payment History</Dialog.Title>
           <Dialog.Content>
             <ScrollView style={styles.historyScrollView}>
               {paymentHistory.length === 0 ? (
-                <Paragraph>No payment history available</Paragraph>
+                <Paragraph style={{ color: colors.onSurfaceVariant }}>No payment history available</Paragraph>
               ) : (
                 paymentHistory.map((payment) => (
-                  <Card key={payment._id} style={styles.paymentCard}>
+                  <Card key={payment._id} style={[styles.paymentCard, { backgroundColor: colors.surface }]}>
                     <Card.Content>
                       <View style={styles.paymentHeader}>
-                        <Paragraph style={styles.paymentAmount}>
+                        <Paragraph style={[styles.paymentAmount, { color: colors.onSurface }]}>
                           {formatAmount(payment.amount)}
                         </Paragraph>
-                        <Chip style={styles.paymentTypeChip}>
-                          {payment.payment_type.toUpperCase()}
-                        </Chip>
+                        {((payment as any).payment_type || (payment as any).paymentType) && (
+                          <Chip style={styles.paymentTypeChip}>
+                            {(((payment as any).payment_type || (payment as any).paymentType) as string)
+                              .toString()
+                              .replace('_', ' ')
+                              .toUpperCase()}
+                          </Chip>
+                        )}
                       </View>
-                      <Paragraph style={styles.paymentDate}>
-                        {formatDate(payment.payment_date)}
+                      <Paragraph style={[styles.paymentDate, { color: colors.onSurfaceVariant }]}>
+                        {(() => {
+                          const raw = (payment as any).payment_date || (payment as any).paymentDate;
+                          const d = raw ? new Date(raw) : null;
+                          return d && !isNaN(d.getTime()) ? d.toLocaleDateString() : '-';
+                        })()}
                       </Paragraph>
                       {payment.note && (
-                        <Paragraph style={styles.paymentNote}>{payment.note}</Paragraph>
+                        <Paragraph style={[styles.paymentNote, { color: colors.onSurfaceVariant }]}>{payment.note}</Paragraph>
                       )}
                     </Card.Content>
                   </Card>
@@ -655,8 +677,8 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
               )}
             </ScrollView>
           </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setShowHistoryDialog(false)}>Close</Button>
+          <Dialog.Actions style={[styles.dialogActions, { borderTopColor: colors.outline }]}>
+            <Button onPress={() => setShowHistoryDialog(false)} labelStyle={{ color: colors.primary }}>Close</Button>
           </Dialog.Actions>
         </Dialog>
       </Portal>
