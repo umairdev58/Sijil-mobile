@@ -93,7 +93,11 @@ const LoginScreen = () => {
               mode="outlined"
               keyboardType="email-address"
               autoCapitalize="none"
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
               left={<TextInput.Icon icon="email" />}
             />
 
@@ -103,7 +107,11 @@ const LoginScreen = () => {
               onChangeText={setPassword}
               mode="outlined"
               secureTextEntry
-              style={styles.input}
+              style={[styles.input, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
               left={<TextInput.Icon icon="lock" />}
             />
 

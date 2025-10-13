@@ -166,11 +166,11 @@ const AddSaleScreen = () => {
                   }}
                   style={[
                     styles.customerChip,
-                    formData.customer === customer.ename && { backgroundColor: colors.primary },
+                    formData.customer === customer.ename
+                      ? { backgroundColor: colors.primary }
+                      : { backgroundColor: colors.primary + '20', borderColor: colors.primary }
                   ]}
-                  textStyle={
-                    formData.customer === customer.ename ? { color: colors.onPrimary } : undefined
-                  }
+                  textStyle={formData.customer === customer.ename ? { color: colors.onPrimary } : { color: colors.primary }}
                 >
                   {customer.ename}
                 </Chip>
@@ -184,6 +184,10 @@ const AddSaleScreen = () => {
             onChangeText={(text) => setFormData({ ...formData, containerNo: text })}
             mode="outlined"
             style={[styles.input, { backgroundColor: colors.surface }]}
+            textColor={colors.onSurface}
+            outlineColor={colors.outline}
+            activeOutlineColor={colors.primary}
+            placeholderTextColor={colors.onSurfaceVariant}
           />
 
           <View style={styles.field}>
@@ -201,11 +205,11 @@ const AddSaleScreen = () => {
                     }}
                     style={[
                       styles.customerChip,
-                      formData.supplier === name && { backgroundColor: colors.primary },
+                      formData.supplier === name
+                        ? { backgroundColor: colors.primary }
+                        : { backgroundColor: colors.primary + '20', borderColor: colors.primary }
                     ]}
-                    textStyle={
-                      formData.supplier === name ? { color: colors.onPrimary } : undefined
-                    }
+                    textStyle={formData.supplier === name ? { color: colors.onPrimary } : { color: colors.primary }}
                   >
                     {name}
                   </Chip>
@@ -224,6 +228,10 @@ const AddSaleScreen = () => {
             mode="outlined"
             placeholder="YYYY-MM-DD"
             style={[styles.input, { backgroundColor: colors.surface }]}
+            textColor={colors.onSurface}
+            outlineColor={colors.outline}
+            activeOutlineColor={colors.primary}
+            placeholderTextColor={colors.onSurfaceVariant}
           />
 
           <TextInput
@@ -232,6 +240,10 @@ const AddSaleScreen = () => {
             onChangeText={(text) => setFormData({ ...formData, product: text })}
             mode="outlined"
             style={[styles.input, { backgroundColor: colors.surface }]}
+            textColor={colors.onSurface}
+            outlineColor={colors.outline}
+            activeOutlineColor={colors.primary}
+            placeholderTextColor={colors.onSurfaceVariant}
           />
 
           <TextInput
@@ -240,6 +252,10 @@ const AddSaleScreen = () => {
             onChangeText={(text) => setFormData({ ...formData, marka: text })}
             mode="outlined"
             style={[styles.input, { backgroundColor: colors.surface }]}
+            textColor={colors.onSurface}
+            outlineColor={colors.outline}
+            activeOutlineColor={colors.primary}
+            placeholderTextColor={colors.onSurfaceVariant}
           />
 
           <TextInput
@@ -250,6 +266,10 @@ const AddSaleScreen = () => {
             multiline
             numberOfLines={3}
             style={[styles.input, { backgroundColor: colors.surface }]}
+            textColor={colors.onSurface}
+            outlineColor={colors.outline}
+            activeOutlineColor={colors.primary}
+            placeholderTextColor={colors.onSurfaceVariant}
           />
 
           <TextInput
@@ -259,6 +279,10 @@ const AddSaleScreen = () => {
             mode="outlined"
             keyboardType="numeric"
             style={[styles.input, { backgroundColor: colors.surface }]}
+            textColor={colors.onSurface}
+            outlineColor={colors.outline}
+            activeOutlineColor={colors.primary}
+            placeholderTextColor={colors.onSurfaceVariant}
           />
 
           <TextInput
@@ -268,6 +292,10 @@ const AddSaleScreen = () => {
             mode="outlined"
             keyboardType="numeric"
             style={[styles.input, { backgroundColor: colors.surface }]}
+            textColor={colors.onSurface}
+            outlineColor={colors.outline}
+            activeOutlineColor={colors.primary}
+            placeholderTextColor={colors.onSurfaceVariant}
           />
 
           <TextInput
@@ -277,6 +305,10 @@ const AddSaleScreen = () => {
             mode="outlined"
             keyboardType="numeric"
             style={[styles.input, { backgroundColor: colors.surface }]}
+            textColor={colors.onSurface}
+            outlineColor={colors.outline}
+            activeOutlineColor={colors.primary}
+            placeholderTextColor={colors.onSurfaceVariant}
           />
 
 
@@ -290,6 +322,10 @@ const AddSaleScreen = () => {
             mode="outlined"
             placeholder="YYYY-MM-DD"
             style={[styles.input, { backgroundColor: colors.surface }]}
+            textColor={colors.onSurface}
+            outlineColor={colors.outline}
+            activeOutlineColor={colors.primary}
+            placeholderTextColor={colors.onSurfaceVariant}
           />
 
           <Button

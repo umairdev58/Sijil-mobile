@@ -31,9 +31,11 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import apiService, { DailyLedger, LedgerEntry } from '../services/api';
+import { showMessage } from 'react-native-flash-message';
 import { useAuth } from '../contexts/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../contexts/ThemeContext';
+import Header from '../components/Header';
 // Date formatting helper functions
 const formatDate = (date: Date, formatStr: string) => {
   const year = date.getFullYear();
@@ -102,10 +104,17 @@ const DailyLedgerScreen = ({ navigation }: any) => {
         setEntries([]);
       }
     } catch (error: any) {
-      console.error('Error loading daily ledger:', error);
-      setError(error.response?.data?.message || 'Failed to load daily ledger');
-      setDailyLedger(null);
-      setEntries([]);
+      // Gracefully handle missing ledger (e.g., 404) by showing empty state instead of an error
+      if (error?.response?.status === 404) {
+        setDailyLedger(null);
+        setEntries([]);
+        setError(null);
+      } else {
+        console.error('Error loading daily ledger:', error);
+        setError(error?.response?.data?.message || 'Failed to load daily ledger');
+        setDailyLedger(null);
+        setEntries([]);
+      }
     } finally {
       setLoading(false);
     }
@@ -151,7 +160,7 @@ const DailyLedgerScreen = ({ navigation }: any) => {
       });
       
       if (response.success) {
-        setSuccessMessage('Entry added successfully');
+        showMessage({ message: 'Success', description: 'Entry added successfully', type: 'success' });
         setShowEntryDialog(false);
         loadDailyLedger();
         setEntryForm({ type: 'receipt', mode: 'cash', description: '', amount: '' });
@@ -167,7 +176,7 @@ const DailyLedgerScreen = ({ navigation }: any) => {
       const response = await apiService.deleteLedgerEntry(entryId);
       
       if (response.success) {
-        setSuccessMessage('Entry deleted successfully');
+        showMessage({ message: 'Success', description: 'Entry deleted successfully', type: 'success' });
         loadDailyLedger();
       }
     } catch (error: any) {
@@ -182,7 +191,7 @@ const DailyLedgerScreen = ({ navigation }: any) => {
       const response = await apiService.closeDailyLedger(dateStr);
       
       if (response.success) {
-        setSuccessMessage('Daily ledger closed successfully');
+        showMessage({ message: 'Success', description: 'Daily ledger closed successfully', type: 'success' });
         setShowCloseDialog(false);
         loadDailyLedger();
       }
@@ -217,20 +226,10 @@ const DailyLedgerScreen = ({ navigation }: any) => {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <Title style={[styles.headerTitle, { color: colors.primary }]}>
-          Daily Ledger
-        </Title>
-        <Button
-          mode="outlined"
-          onPress={() => setShowDatePicker(true)}
-          icon="calendar"
-          style={styles.dateButton}
-        >
-          {formatDate(selectedDate, 'MMM dd, yyyy')}
-        </Button>
-      </View>
+      <Header 
+        title="Daily Ledger"
+        rightAction={{ icon: 'calendar', onPress: () => setShowDatePicker(true) }}
+      />
 
       {/* Error/Success Messages */}
       {error && (
@@ -241,57 +240,60 @@ const DailyLedgerScreen = ({ navigation }: any) => {
         </Card>
       )}
 
-      {successMessage && (
-        <Card style={[styles.messageCard, { backgroundColor: colors.primary + '20' }]}>
-          <Card.Content>
-            <Paragraph style={{ color: colors.primary }}>{successMessage}</Paragraph>
-          </Card.Content>
-        </Card>
-      )}
+      {/* success toasts handled via showMessage() */}
 
       {/* Daily Ledger Summary */}
       {dailyLedger && (
-        <Card style={styles.summaryCard}>
+        <Card style={[styles.summaryCard, { backgroundColor: colors.surface }]}>
           <Card.Content>
             <View style={styles.summaryHeader}>
-              <Title style={styles.summaryTitle}>Daily Summary</Title>
-              <Chip 
-                icon={dailyLedger.is_closed ? "lock" : "lock-open"}
-                style={{ backgroundColor: getStatusColor(dailyLedger.is_closed ? 'closed' : 'open') }}
-              >
-                {dailyLedger.is_closed ? 'Closed' : 'Open'}
-              </Chip>
+              <Title style={[styles.summaryTitle, { color: colors.onSurface }]}>Daily Summary</Title>
+              {dailyLedger.is_closed ? (
+                <Chip icon="lock" style={{ backgroundColor: getStatusColor('closed') }} textStyle={{ color: 'white' }}>
+                  Closed
+                </Chip>
+              ) : (
+                <Button
+                  mode="contained"
+                  onPress={() => setShowCloseDialog(true)}
+                  icon="lock"
+                  style={{ borderRadius: 20, backgroundColor: colors.primary }}
+                  textColor={colors.onPrimary}
+                >
+                  Open
+                </Button>
+              )}
             </View>
 
             <View style={styles.summaryGrid}>
               <View style={styles.summaryItem}>
-                <Text style={styles.summaryLabel}>Opening Cash</Text>
-                <Text style={styles.summaryValue}>{formatCurrency(dailyLedger.opening_cash)}</Text>
+                <Text style={[styles.summaryLabel, { color: colors.onSurfaceVariant }]}>Opening Cash</Text>
+                <Text style={[styles.summaryValue, { color: colors.onSurface }]}>{formatCurrency(dailyLedger.opening_cash)}</Text>
               </View>
               <View style={styles.summaryItem}>
-                <Text style={styles.summaryLabel}>Opening Bank</Text>
-                <Text style={styles.summaryValue}>{formatCurrency(dailyLedger.opening_bank)}</Text>
+                <Text style={[styles.summaryLabel, { color: colors.onSurfaceVariant }]}>Opening Bank</Text>
+                <Text style={[styles.summaryValue, { color: colors.onSurface }]}>{formatCurrency(dailyLedger.opening_bank)}</Text>
               </View>
               <View style={styles.summaryItem}>
-                <Text style={styles.summaryLabel}>Receipts Cash</Text>
+                <Text style={[styles.summaryLabel, { color: colors.onSurfaceVariant }]}>Receipts Cash</Text>
                 <Text style={[styles.summaryValue, { color: colors.primary }]}>
                   {formatCurrency(dailyLedger.receipts_cash)}
                 </Text>
               </View>
               <View style={styles.summaryItem}>
-                <Text style={styles.summaryLabel}>Receipts Bank</Text>
+                <Text style={[styles.summaryLabel, { color: colors.onSurfaceVariant }]}>Receipts Bank</Text>
                 <Text style={[styles.summaryValue, { color: colors.primary }]}>
                   {formatCurrency(dailyLedger.receipts_bank)}
                 </Text>
               </View>
               <View style={styles.summaryItem}>
-                <Text style={styles.summaryLabel}>Payments Cash</Text>
+                <Text style={[styles.summaryLabel, { color: colors.onSurfaceVariant }]}>Payments Cash</Text>
                 <Text style={[styles.summaryValue, { color: colors.error }]}>
                   {formatCurrency(dailyLedger.payments_cash)}
                 </Text>
               </View>
               <View style={styles.summaryItem}>
-                <Text style={styles.summaryLabel}>Payments Bank</Text>
+                <Text style={[styles.summaryLabel, { color: colors.onSurfaceVariant }]}>Payments Bank</Text>
                 <Text style={[styles.summaryValue, { color: colors.error }]}>
                   {formatCurrency(dailyLedger.payments_bank)}
                 </Text>
@@ -302,13 +304,13 @@ const DailyLedgerScreen = ({ navigation }: any) => {
 
             <View style={styles.closingSection}>
               <View style={styles.closingItem}>
-                <Text style={styles.closingLabel}>Closing Cash</Text>
+                <Text style={[styles.closingLabel, { color: colors.onSurfaceVariant }]}>Closing Cash</Text>
                 <Text style={[styles.closingValue, { color: colors.primary }]}>
                   {formatCurrency(dailyLedger.closing_cash)}
                 </Text>
               </View>
               <View style={styles.closingItem}>
-                <Text style={styles.closingLabel}>Closing Bank</Text>
+                <Text style={[styles.closingLabel, { color: colors.onSurfaceVariant }]}>Closing Bank</Text>
                 <Text style={[styles.closingValue, { color: colors.primary }]}>
                   {formatCurrency(dailyLedger.closing_bank)}
                 </Text>
@@ -317,8 +319,8 @@ const DailyLedgerScreen = ({ navigation }: any) => {
 
             {dailyLedger.notes && (
               <View style={styles.notesSection}>
-                <Text style={styles.notesLabel}>Notes:</Text>
-                <Text style={styles.notesText}>{dailyLedger.notes}</Text>
+                <Text style={[styles.notesLabel, { color: colors.onSurfaceVariant }]}>Notes:</Text>
+                <Text style={[styles.notesText, { color: colors.onSurface }]}>{dailyLedger.notes}</Text>
               </View>
             )}
           </Card.Content>
@@ -326,15 +328,15 @@ const DailyLedgerScreen = ({ navigation }: any) => {
       )}
 
       {/* Entries List */}
-      <Card style={styles.entriesCard}>
+      <Card style={[styles.entriesCard, { backgroundColor: colors.surface }] }>
         <Card.Content>
           <View style={styles.entriesHeader}>
-            <Title style={styles.entriesTitle}>Entries</Title>
+            <Title style={[styles.entriesTitle, { color: colors.onSurface }]}>Entries</Title>
             <Button
               mode="contained"
               onPress={() => setShowEntryDialog(true)}
               icon="plus"
-              disabled={dailyLedger?.is_closed}
+              disabled={!dailyLedger || dailyLedger.is_closed}
             >
               Add Entry
             </Button>
@@ -347,29 +349,31 @@ const DailyLedgerScreen = ({ navigation }: any) => {
                 size={64}
                 color={colors.onSurfaceVariant}
               />
-              <Title style={styles.emptyTitle}>No Entries</Title>
-              <Paragraph style={styles.emptyText}>
+              <Title style={[styles.emptyTitle, { color: colors.onSurface }]}>No Entries</Title>
+              <Paragraph style={[styles.emptyText, { color: colors.onSurfaceVariant }]}>
                 {dailyLedger ? 'Add entries to track receipts and payments' : 'Create a daily ledger first'}
               </Paragraph>
             </View>
           ) : (
             <ScrollView style={styles.entriesList}>
               {entries.map((entry) => (
-                <Card key={entry._id} style={styles.entryCard}>
+                <Card key={entry._id} style={[styles.entryCard, { backgroundColor: colors.surface }] }>
                   <Card.Content>
                     <View style={styles.entryHeader}>
                       <View style={styles.entryInfo}>
-                        <Text style={styles.entryDescription}>{entry.description}</Text>
+                        <Text style={[styles.entryDescription, { color: colors.onSurface }]}>{entry.description}</Text>
                         <View style={styles.entryMeta}>
                           <Chip
                             icon={getModeIcon(entry.mode)}
-                            style={[styles.entryChip, { backgroundColor: colors.surface }]}
+                            style={[styles.entryChip, { backgroundColor: colors.surface, borderColor: colors.outline, borderWidth: 1 }]}
+                            textStyle={{ color: colors.onSurface, lineHeight: 16 }}
                           >
                             {entry.mode.toUpperCase()}
                           </Chip>
                           <Chip
-                            icon={entry.type === 'receipt' ? 'arrow-up' : 'arrow-down'}
+                            icon={entry.type === 'receipt' ? 'arrow-down' : 'arrow-up'}
                             style={[styles.entryChip, { backgroundColor: getEntryTypeColor(entry.type) }]}
+                            textStyle={{ color: colors.onPrimary, lineHeight: 16 }}
                           >
                             {entry.type.toUpperCase()}
                           </Chip>
@@ -402,9 +406,9 @@ const DailyLedgerScreen = ({ navigation }: any) => {
         <Dialog 
           visible={showLedgerDialog} 
           onDismiss={() => setShowLedgerDialog(false)}
-          style={styles.modernDialog}
+          style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]}
         >
-          <Dialog.Title style={styles.dialogTitle}>
+          <Dialog.Title style={[styles.dialogTitle, { backgroundColor: colors.surface, color: colors.onSurface }] }>
             <View style={styles.dialogTitleContainer}>
               <IconButton icon="plus-circle" size={20} iconColor={colors.primary} />
               <Text style={styles.dialogTitleText}>Create Daily Ledger</Text>
@@ -416,7 +420,11 @@ const DailyLedgerScreen = ({ navigation }: any) => {
               value={ledgerForm.opening_cash}
               onChangeText={(text) => setLedgerForm({ ...ledgerForm, opening_cash: text })}
               keyboardType="numeric"
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <TextInput
@@ -424,7 +432,11 @@ const DailyLedgerScreen = ({ navigation }: any) => {
               value={ledgerForm.opening_bank}
               onChangeText={(text) => setLedgerForm({ ...ledgerForm, opening_bank: text })}
               keyboardType="numeric"
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <TextInput
@@ -433,7 +445,11 @@ const DailyLedgerScreen = ({ navigation }: any) => {
               onChangeText={(text) => setLedgerForm({ ...ledgerForm, notes: text })}
               multiline
               numberOfLines={3}
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
           </Dialog.Content>
           <Dialog.Actions style={styles.dialogActions}>
@@ -462,12 +478,12 @@ const DailyLedgerScreen = ({ navigation }: any) => {
         <Dialog 
           visible={showEntryDialog} 
           onDismiss={() => setShowEntryDialog(false)}
-          style={styles.modernDialog}
+          style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]}
         >
-          <Dialog.Title style={styles.dialogTitle}>
+          <Dialog.Title style={[styles.dialogTitle, { backgroundColor: colors.surface }] }>
             <View style={styles.dialogTitleContainer}>
               <IconButton icon="plus-circle" size={20} iconColor={colors.primary} />
-              <Text style={styles.dialogTitleText}>Add Entry</Text>
+              <Text style={[styles.dialogTitleText, { color: colors.onSurface }]}>Add Entry</Text>
             </View>
           </Dialog.Title>
           <Dialog.Content style={styles.dialogContent}>
@@ -475,17 +491,29 @@ const DailyLedgerScreen = ({ navigation }: any) => {
               label="Description *"
               value={entryForm.description}
               onChangeText={(text) => setEntryForm({ ...entryForm, description: text })}
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <SegmentedButtons
               value={entryForm.type}
               onValueChange={(value) => setEntryForm({ ...entryForm, type: value as 'receipt' | 'payment' })}
               buttons={[
-                { value: 'receipt', label: 'Receipt', icon: 'arrow-up' },
-                { value: 'payment', label: 'Payment', icon: 'arrow-down' },
+                { value: 'receipt', label: 'Receipt', icon: 'arrow-down' },
+                { value: 'payment', label: 'Payment', icon: 'arrow-up' },
               ]}
               style={styles.dialogSegmentedButtons}
+              theme={{
+                colors: {
+                  secondaryContainer: colors.primary,
+                  onSecondaryContainer: colors.onPrimary,
+                  outline: colors.primary,
+                  onSurface: colors.onSurface,
+                },
+              }}
             />
             
             <SegmentedButtons
@@ -496,6 +524,14 @@ const DailyLedgerScreen = ({ navigation }: any) => {
                 { value: 'bank', label: 'Bank', icon: 'bank' },
               ]}
               style={styles.dialogSegmentedButtons}
+              theme={{
+                colors: {
+                  secondaryContainer: colors.primary,
+                  onSecondaryContainer: colors.onPrimary,
+                  outline: colors.primary,
+                  onSurface: colors.onSurface,
+                },
+              }}
             />
             
             <TextInput
@@ -503,14 +539,19 @@ const DailyLedgerScreen = ({ navigation }: any) => {
               value={entryForm.amount}
               onChangeText={(text) => setEntryForm({ ...entryForm, amount: text })}
               keyboardType="numeric"
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
           </Dialog.Content>
-          <Dialog.Actions style={styles.dialogActions}>
+          <Dialog.Actions style={[styles.dialogActions, { backgroundColor: colors.surface }] }>
             <Button 
-              mode="outlined"
+              mode="text"
               onPress={() => setShowEntryDialog(false)}
-              style={styles.dialogButton}
+              style={[styles.dialogButton, { backgroundColor: 'transparent' }]}
+              textColor={colors.onSurface}
               icon="close-circle-outline"
             >
               Cancel
@@ -518,7 +559,8 @@ const DailyLedgerScreen = ({ navigation }: any) => {
             <Button 
               mode="contained"
               onPress={handleAddEntry}
-              style={styles.dialogButton}
+              style={[styles.dialogButton, { backgroundColor: colors.primary }]}
+              textColor={colors.onPrimary}
               icon="check-circle"
             >
               Add Entry
@@ -532,16 +574,16 @@ const DailyLedgerScreen = ({ navigation }: any) => {
         <Dialog 
           visible={showCloseDialog} 
           onDismiss={() => setShowCloseDialog(false)}
-          style={styles.modernDialog}
+          style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]}
         >
-          <Dialog.Title style={styles.dialogTitle}>
+          <Dialog.Title style={[styles.dialogTitle, { backgroundColor: colors.surface }] }>
             <View style={styles.dialogTitleContainer}>
               <IconButton icon="lock" size={20} iconColor={colors.error} />
-              <Text style={styles.dialogTitleText}>Close Daily Ledger</Text>
+              <Text style={[styles.dialogTitleText, { color: colors.onSurface }]}>Close Daily Ledger</Text>
             </View>
           </Dialog.Title>
           <Dialog.Content style={styles.dialogContent}>
-            <Paragraph>
+            <Paragraph style={{ color: colors.onSurface }}>
               Are you sure you want to close this daily ledger? This action cannot be undone.
             </Paragraph>
           </Dialog.Content>
@@ -582,21 +624,16 @@ const DailyLedgerScreen = ({ navigation }: any) => {
       )}
 
       {/* FABs */}
-      <FAB
-        icon="plus"
-        style={[styles.fab, { backgroundColor: colors.primary, bottom: Math.max(insets.bottom + 16, 16) }]}
-        onPress={() => setShowLedgerDialog(true)}
-        label="Create Ledger"
-      />
-
-      {dailyLedger && !dailyLedger.is_closed && (
+      {!dailyLedger && (
         <FAB
-          icon="lock"
-          style={[styles.closeFab, { backgroundColor: colors.error, bottom: Math.max(insets.bottom + 80, 80) }]}
-          onPress={() => setShowCloseDialog(true)}
-          label="Close Ledger"
+          icon="plus"
+          style={[styles.fab, { backgroundColor: colors.primary, bottom: Math.max(insets.bottom + 16, 16) }]}
+          onPress={() => setShowLedgerDialog(true)}
+          label="Create Ledger"
         />
       )}
+
+      {/* Close Ledger FAB removed; use the "Open" button in summary instead */}
     </View>
   );
 };
@@ -743,7 +780,10 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   entryChip: {
-    height: 24,
+    alignSelf: 'flex-start',
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 12,
   },
   entryAmount: {
     alignItems: 'flex-end',

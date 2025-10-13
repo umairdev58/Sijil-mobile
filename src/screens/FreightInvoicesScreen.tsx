@@ -402,7 +402,11 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
                   label="Agent"
                   value={filterAgent}
                   onChangeText={setFilterAgent}
-                  style={styles.filterInput}
+                  style={[styles.filterInput, { backgroundColor: colors.surface }]}
+                  textColor={colors.onSurface}
+                  outlineColor={colors.outline}
+                  activeOutlineColor={colors.primary}
+                  placeholderTextColor={colors.onSurfaceVariant}
                   mode="outlined"
                 />
                 
@@ -499,7 +503,11 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
               value={formData.amount_pkr}
               onChangeText={(text) => setFormData({ ...formData, amount_pkr: text })}
               keyboardType="numeric"
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <TextInput
@@ -507,14 +515,22 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
               value={formData.conversion_rate}
               onChangeText={(text) => setFormData({ ...formData, conversion_rate: text })}
               keyboardType="numeric"
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <TextInput
               label="Agent *"
               value={formData.agent}
               onChangeText={(text) => setFormData({ ...formData, agent: text })}
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <TextInput
@@ -523,7 +539,11 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
               onChangeText={(text) => setFormData({ ...formData, note: text })}
               multiline
               numberOfLines={3}
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
           </Dialog.Content>
           <Dialog.Actions>
@@ -552,7 +572,11 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
               value={paymentData.amount}
               onChangeText={(text) => setPaymentData({ ...paymentData, amount: text })}
               keyboardType="numeric"
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
             
             <SegmentedButtons
@@ -571,7 +595,11 @@ const FreightInvoicesScreen = ({ navigation }: any) => {
               onChangeText={(text) => setPaymentData({ ...paymentData, note: text })}
               multiline
               numberOfLines={3}
-              style={styles.dialogInput}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
             />
           </Dialog.Content>
           <Dialog.Actions style={styles.dialogActions}>

@@ -31,6 +31,7 @@ import type { StackNavigationProp } from '@react-navigation/stack';
 import { showMessage } from 'react-native-flash-message';
 import apiService, { Sales } from '../services/api';
 import Header from '../components/Header';
+import ThemedText from '../components/ThemedText';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -319,28 +320,28 @@ const SalesScreen = () => {
 
           <View style={styles.metaGrid}>
             <View style={styles.metaCol}>
-              {/* <Paragraph style={styles.metaLabel}>Inv</Paragraph> */}
-              <Paragraph style={styles.metaValue} numberOfLines={1}>{item.invoiceNumber}</Paragraph>
+              {/* <ThemedText style={styles.metaLabel}>Inv</ThemedText> */}
+              <ThemedText style={styles.metaValue} numberOfLines={1}>{item.invoiceNumber}</ThemedText>
             </View>
             <View style={styles.metaCol}>
-              {/* <Paragraph style={styles.metaLabel}>Cont</Paragraph> */}
-              <Paragraph style={styles.metaValue} numberOfLines={1}>{item.containerNo}</Paragraph>
+              {/* <ThemedText style={styles.metaLabel}>Cont</ThemedText> */}
+              <ThemedText style={styles.metaValue} numberOfLines={1}>{item.containerNo}</ThemedText>
             </View>
           </View>
 
           <View style={styles.saleDetails}>
-            <Paragraph style={styles.product} numberOfLines={1}>
+            <ThemedText style={styles.product} numberOfLines={1}>
               {item.product} · {item.marka}
-            </Paragraph>
-            <Paragraph style={styles.description} numberOfLines={2}>
+            </ThemedText>
+            <ThemedText style={styles.description} numberOfLines={2}>
               {item.description}
-            </Paragraph>
+            </ThemedText>
           </View>
 
           <View style={styles.amountDetails}>
-            <Paragraph style={styles.quantity}>
+            <ThemedText style={styles.quantity}>
               Qty {item.quantity} × AED {item.rate?.toLocaleString()}
-            </Paragraph>
+            </ThemedText>
             {/* Amount + Status between qty and outstanding */}
             <View style={styles.amountStatusRow}>
               <Title style={styles.amount}>AED {item.amount?.toLocaleString()}</Title>
@@ -361,18 +362,18 @@ const SalesScreen = () => {
                 {item.status.toUpperCase()}
               </Chip>
             </View>
-            <Paragraph style={styles.outstanding}>
+            <ThemedText style={styles.outstanding}>
               Outstanding: AED {item.outstandingAmount?.toLocaleString()}
-            </Paragraph>
+            </ThemedText>
           </View>
 
           <View style={styles.saleDates}>
-             <Paragraph style={styles.date}>
+             <ThemedText style={styles.date}>
                Invoice: {new Date(item.invoiceDate).toLocaleDateString()}
-             </Paragraph>
-             <Paragraph style={styles.date}>
+             </ThemedText>
+             <ThemedText style={styles.date}>
                Due: {new Date(item.dueDate).toLocaleDateString()}
-             </Paragraph>
+             </ThemedText>
            </View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 8 }}>
@@ -440,7 +441,7 @@ const SalesScreen = () => {
     // }); // This line was not in the new_code, so it's removed.
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
              <Header 
          title="Sales" 
          rightAction={{
@@ -450,19 +451,21 @@ const SalesScreen = () => {
        />
               <View style={styles.content}>
           <View style={styles.header}>
-            <Title style={styles.headerTitle}>Sales Management</Title>
-            <Paragraph style={styles.headerSubtitle}>
+            <Title style={[styles.headerTitle, { color: colors.onSurface }]}>Sales Management</Title>
+            <ThemedText style={[styles.headerSubtitle, { color: colors.onSurfaceVariant }]}>
               Manage your sales, invoices, and payment tracking
-            </Paragraph>
+            </ThemedText>
           </View>
 
-                 <Searchbar
+          <Searchbar
            placeholder="Search by customer, invoice, container, or product..."
            onChangeText={setSearchQuery}
            value={searchQuery}
-           style={styles.searchbar}
+           style={[styles.searchbar, { backgroundColor: colors.surface }]}
            icon="magnify"
            placeholderTextColor={colors.onSurfaceVariant}
+           inputStyle={{ color: colors.onSurface }}
+           iconColor={colors.primary}
          />
 
         <View style={styles.filtersContainer}>
@@ -471,10 +474,14 @@ const SalesScreen = () => {
             onPress={() => setStatusFilter('all')}
             style={[
               styles.filterChip,
-              statusFilter === 'all' ? styles.filterChipSelected : styles.filterChipUnselected
+              statusFilter === 'all'
+                ? { backgroundColor: colors.primary }
+                : { backgroundColor: colors.surface, borderColor: colors.primary, borderWidth: 1 }
             ]}
             textStyle={[
-              statusFilter === 'all' ? styles.filterChipTextSelected : styles.filterChipTextUnselected
+              statusFilter === 'all'
+                ? { color: colors.onPrimary }
+                : { color: colors.primary }
             ]}
             selected={statusFilter === 'all'}
           >
@@ -485,10 +492,14 @@ const SalesScreen = () => {
             onPress={() => setStatusFilter('paid')}
             style={[
               styles.filterChip,
-              statusFilter === 'paid' ? styles.filterChipSelected : styles.filterChipUnselected
+              statusFilter === 'paid'
+                ? { backgroundColor: colors.primary }
+                : { backgroundColor: colors.surface, borderColor: colors.primary, borderWidth: 1 }
             ]}
             textStyle={[
-              statusFilter === 'paid' ? styles.filterChipTextSelected : styles.filterChipTextUnselected
+              statusFilter === 'paid'
+                ? { color: colors.onPrimary }
+                : { color: colors.primary }
             ]}
             selected={statusFilter === 'paid'}
           >
@@ -499,10 +510,14 @@ const SalesScreen = () => {
             onPress={() => setStatusFilter('unpaid')}
             style={[
               styles.filterChip,
-              statusFilter === 'unpaid' ? styles.filterChipSelected : styles.filterChipUnselected
+              statusFilter === 'unpaid'
+                ? { backgroundColor: colors.primary }
+                : { backgroundColor: colors.surface, borderColor: colors.primary, borderWidth: 1 }
             ]}
             textStyle={[
-              statusFilter === 'unpaid' ? styles.filterChipTextSelected : styles.filterChipTextUnselected
+              statusFilter === 'unpaid'
+                ? { color: colors.onPrimary }
+                : { color: colors.primary }
             ]}
             selected={statusFilter === 'unpaid'}
           >
@@ -513,10 +528,14 @@ const SalesScreen = () => {
             onPress={() => setStatusFilter('overdue')}
             style={[
               styles.filterChip,
-              statusFilter === 'overdue' ? styles.filterChipSelected : styles.filterChipUnselected
+              statusFilter === 'overdue'
+                ? { backgroundColor: colors.primary }
+                : { backgroundColor: colors.surface, borderColor: colors.primary, borderWidth: 1 }
             ]}
             textStyle={[
-              statusFilter === 'overdue' ? styles.filterChipTextSelected : styles.filterChipTextUnselected
+              statusFilter === 'overdue'
+                ? { color: colors.onPrimary }
+                : { color: colors.primary }
             ]}
             selected={statusFilter === 'overdue'}
           >
@@ -576,7 +595,11 @@ const SalesScreen = () => {
                   keyboardType="numeric"
                   mode="outlined"
                   style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+                  textColor={colors.onSurface}
+                  outlineColor={colors.outline}
+                  activeOutlineColor={colors.primary}
                   placeholder="Enter amount"
+                  placeholderTextColor={colors.onSurfaceVariant}
                 />
                 <SegmentedButtons
                   value={salePaymentType}
@@ -597,8 +620,12 @@ const SalesScreen = () => {
                   value={salePaymentNote}
                   onChangeText={setSalePaymentNote}
                   mode="outlined"
-                  style={styles.dialogInput}
+                  style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+                  textColor={colors.onSurface}
+                  outlineColor={colors.outline}
+                  activeOutlineColor={colors.primary}
                   placeholder="Add a short note"
+                  placeholderTextColor={colors.onSurfaceVariant}
                 />
               </View>
             </Dialog.Content>
@@ -616,7 +643,7 @@ const SalesScreen = () => {
             <Dialog.Content>
               <ScrollView style={styles.historyScroll}>
                 {salePaymentHistory.length === 0 ? (
-                  <Paragraph style={styles.emptyHistoryText}>No payment history available</Paragraph>
+                  <ThemedText style={styles.emptyHistoryText}>No payment history available</ThemedText>
                 ) : (
                   salePaymentHistory.map((p, idx) => (
                     <Card key={idx} style={styles.historyCard}>
@@ -627,9 +654,9 @@ const SalesScreen = () => {
                             {String(p.paymentType || p.payment_type || '').toUpperCase()}
                           </Chip>
                         </View>
-                        <Paragraph style={styles.historyDate}>{new Date(p.paymentDate || p.payment_date).toLocaleDateString()}</Paragraph>
+                        <ThemedText style={styles.historyDate}>{new Date(p.paymentDate || p.payment_date).toLocaleDateString()}</ThemedText>
                         {p.notes ? (
-                          <Paragraph style={styles.historyNote}>{p.notes}</Paragraph>
+                          <ThemedText style={styles.historyNote}>{p.notes}</ThemedText>
                         ) : null}
                       </Card.Content>
                     </Card>
@@ -969,10 +996,12 @@ const createStyles = (colors: any) => StyleSheet.create({
   metaValue: {
     fontSize: 12,
     fontWeight: '500',
+    color: colors.onSurface,
   },
      customerName: {
      fontSize: 16,
      fontWeight: 'bold',
+    color: colors.onSurface,
    },
    statusChip: {
      borderRadius: 12,

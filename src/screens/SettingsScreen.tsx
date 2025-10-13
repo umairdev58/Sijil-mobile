@@ -90,8 +90,11 @@ const SettingsScreen = () => {
               <Switch
                 value={isDarkMode}
                 onValueChange={toggleTheme}
+                color={colors.primary}
               />
             )}
+            titleStyle={{ color: colors.onSurface }}
+            descriptionStyle={{ color: colors.onSurfaceVariant }}
           />
           
           <Divider />
@@ -104,8 +107,11 @@ const SettingsScreen = () => {
               <Switch
                 value={notificationsEnabled}
                 onValueChange={setNotificationsEnabled}
+                color={colors.primary}
               />
             )}
+            titleStyle={{ color: colors.onSurface }}
+            descriptionStyle={{ color: colors.onSurfaceVariant }}
           />
         </Card.Content>
       </Card>
@@ -125,6 +131,8 @@ const SettingsScreen = () => {
                 type: 'info',
               });
             }}
+            titleStyle={{ color: colors.onSurface }}
+            descriptionStyle={{ color: colors.onSurfaceVariant }}
           />
           
           <Divider />
@@ -140,6 +148,8 @@ const SettingsScreen = () => {
                 type: 'info',
               });
             }}
+            titleStyle={{ color: colors.onSurface }}
+            descriptionStyle={{ color: colors.onSurfaceVariant }}
           />
           
           <Divider />
@@ -155,6 +165,8 @@ const SettingsScreen = () => {
                 type: 'info',
               });
             }}
+            titleStyle={{ color: colors.onSurface }}
+            descriptionStyle={{ color: colors.onSurfaceVariant }}
           />
         </Card.Content>
       </Card>
@@ -167,6 +179,8 @@ const SettingsScreen = () => {
             title="App Version"
             description="1.0.0"
             left={(props) => <List.Icon {...props} icon="information" />}
+            titleStyle={{ color: colors.onSurface }}
+            descriptionStyle={{ color: colors.onSurfaceVariant }}
           />
           
           <Divider />
@@ -182,6 +196,8 @@ const SettingsScreen = () => {
                 type: 'info',
               });
             }}
+            titleStyle={{ color: colors.onSurface }}
+            descriptionStyle={{ color: colors.onSurfaceVariant }}
           />
         </Card.Content>
       </Card>

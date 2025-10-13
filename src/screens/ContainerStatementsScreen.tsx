@@ -104,11 +104,13 @@ const ContainerStatementsScreen = () => {
     setSearchLoading(true);
     try {
       const response = await apiService.getContainerStatement(containerNo.trim());
-      if (response.success && response.data) {
+      // Accept various successful shapes
+      const ok = response?.success !== false && (response?.data || (response as any));
+      if (ok) {
         setShowSearchDialog(false);
+        const target = containerNo.trim();
         setContainerNo('');
-        // Navigate to statement details
-        navigation.navigate('ContainerStatementDetails', { containerNo: containerNo.trim() });
+        navigation.navigate('ContainerStatementDetails', { containerNo: target });
       } else {
         showMessage({
           message: 'Not Found',
@@ -191,15 +193,7 @@ const ContainerStatementsScreen = () => {
           </View>
 
           <View style={styles.statementFooter}>
-            <Chip 
-              style={[styles.statusChip, { backgroundColor: colors.success + '20' }]}
-              textStyle={{ color: colors.success, fontSize: 12 }}
-            >
-              Active
-            </Chip>
-            <Paragraph style={[styles.statementQuantity, { color: colors.onSurfaceVariant }]}>
-              Qty: {item.totalQuantity}
-            </Paragraph>
+            <Paragraph style={[styles.statementQuantity, { color: colors.onSurfaceVariant }]}>Qty: {item.totalQuantity}</Paragraph>
           </View>
         </Card.Content>
       </Card>
@@ -270,9 +264,9 @@ const ContainerStatementsScreen = () => {
         <Dialog 
           visible={showSearchDialog} 
           onDismiss={() => setShowSearchDialog(false)}
-          style={styles.modernDialog}
+          style={[styles.modernDialog, { backgroundColor: colors.surface, shadowColor: colors.onSurface }]}
         >
-          <Dialog.Title style={styles.dialogTitle}>
+          <Dialog.Title style={[styles.dialogTitle, { backgroundColor: colors.surface }]}>
             <View style={styles.dialogTitleContainer}>
               <IconButton icon="magnify" size={20} iconColor={colors.primary} />
               <Text style={styles.dialogTitleText}>Search Container Statement</Text>
@@ -284,13 +278,16 @@ const ContainerStatementsScreen = () => {
               value={containerNo}
               onChangeText={setContainerNo}
               mode="outlined"
-              style={styles.searchInput}
+              style={[styles.searchInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
               placeholder="Enter container number"
               placeholderTextColor={colors.onSurfaceVariant}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
               left={<TextInput.Icon icon="package-variant" />}
             />
           </Dialog.Content>
-          <Dialog.Actions style={styles.dialogActions}>
+          <Dialog.Actions style={[styles.dialogActions, { backgroundColor: colors.surface }] }>
             <Button 
               mode="outlined"
               onPress={() => setShowSearchDialog(false)}
