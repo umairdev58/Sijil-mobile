@@ -9,7 +9,7 @@
     "sdkVersion": "54.0.0",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/sijil-logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#1e3a8a"
     },
