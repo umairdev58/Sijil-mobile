@@ -3,8 +3,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Buffer } from 'buffer';
+// const API_BASE_URL = 'http://192.168.10.87:8000/api'; // Your computer's IP address
 
-const API_BASE_URL = 'http://192.168.10.87:8000/api'; // Your computer's IP address
+const API_BASE_URL = 'https://api.sijil-record.com/api';
 // const API_BASE_URL = 'http://13.233.143.160/api'; // EC2 IP address
 // const API_BASE_URL = 'http://10.0.2.2:8000/api'; // For Android emulator
 // const API_BASE_URL = 'http://localhost:8000/api'; // For iOS simulator

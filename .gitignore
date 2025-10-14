@@ -26,7 +26,7 @@ project.xcworkspace
 #
 build/
 .idea
-.gradle
+# .gradle
 local.properties
 *.iml
 *.hprof
@@ -202,10 +202,10 @@ android/app/build/
 ios/build/
 
 # Gradle
-.gradle/
-gradle/
-gradlew
-gradlew.bat
+# .gradle/
+# gradle/
+# gradlew
+# gradlew.bat
 
 # Android Studio
 *.iml

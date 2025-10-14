@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "sijil-mobile",
+    "name": "Sijil",
     "slug": "sijil-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/sijil-logo.png",
     "userInterfaceStyle": "light",
     "sdkVersion": "54.0.0",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/sijil-logo.png",
+      "image": "./assets/splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#1e3a8a"
     },
@@ -19,14 +19,19 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/sijil-logo.png",
+        "backgroundColor": "#1e3a8a"
       },
       "edgeToEdgeEnabled": true,
       "package": "com.anonymous.sijilmobile"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "22bd88e0-aacf-4691-bc0e-e35f6201368a"
+      }
     }
   }
 }

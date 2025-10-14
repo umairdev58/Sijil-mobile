@@ -1,0 +1,7 @@
+{
+  "build": {
+    "preview": { "android": { "buildType": "apk" } },
+    "development": { "developmentClient": true, "distribution": "internal" },
+    "production": { "android": { "buildType": "app-bundle" } }
+  }
+}
