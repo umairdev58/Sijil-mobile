@@ -51,19 +51,19 @@ const ContainerStatementDetailsScreen = () => {
   const groupedProducts: ContainerStatementProduct[] = useMemo(() => {
     if (!statement?.products) return [];
     
-    const aggregateMap = new Map<string, { product: string; unitPrice: number; quantity: number; amountWithoutVAT: number }>();
+    const aggregateMap = new Map<string, { product: string; unitPrice: number; quantity: number; amount: number }>();
     statement.products.forEach((p) => {
       const key = `${p.product}__${p.unitPrice}`;
       const existing = aggregateMap.get(key);
       if (existing) {
         existing.quantity += p.quantity;
-        existing.amountWithoutVAT += p.amountWithoutVAT;
+        existing.amount += p.amount;
       } else {
         aggregateMap.set(key, {
           product: p.product,
           unitPrice: p.unitPrice,
           quantity: p.quantity,
-          amountWithoutVAT: p.amountWithoutVAT,
+          amount: p.amount,
         });
       }
     });
@@ -76,14 +76,14 @@ const ContainerStatementDetailsScreen = () => {
         product: item.product,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
-        amountWithoutVAT: item.amountWithoutVAT,
+        amount: item.amount,
       }));
     return rows;
   }, [statement?.products]);
 
   // Calculate totals from grouped rows
   const totalQuantity = groupedProducts.reduce((sum, product) => sum + product.quantity, 0);
-  const grossSale = groupedProducts.reduce((sum, product) => sum + product.amountWithoutVAT, 0);
+  const grossSale = groupedProducts.reduce((sum, product) => sum + product.amount, 0);
   const totalExpenses = statement?.expenses?.reduce((sum, expense) => sum + expense.amount, 0) || 0;
   const netSale = grossSale - totalExpenses;
 
@@ -275,7 +275,7 @@ const ContainerStatementDetailsScreen = () => {
           <View style={styles.productRow}>
             <Text style={[styles.productLabel, { color: colors.onSurfaceVariant }]}>Amount:</Text>
             <Text style={[styles.productValue, { color: colors.primary, fontWeight: 'bold' }]}>
-              AED {item.amountWithoutVAT.toFixed(2)}
+              AED {item.amount.toFixed(2)}
             </Text>
           </View>
         </View>

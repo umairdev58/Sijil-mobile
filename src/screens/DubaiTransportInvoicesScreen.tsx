@@ -59,10 +59,10 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
 
   // Form state
   const [formData, setFormData] = useState({
+    invoice_number: '',
+    description: '',
+    container_number: '',
     amount_aed: '',
-    conversion_rate: '',
-    agent: '',
-    note: '',
   });
 
   const [paymentData, setPaymentData] = useState({
@@ -106,18 +106,18 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
 
   const handleAddInvoice = async () => {
     try {
-      if (!formData.amount_aed || !formData.conversion_rate || !formData.agent) {
+      if (!formData.invoice_number || !formData.amount_aed) {
         Alert.alert('Error', 'Please fill in all required fields');
         return;
       }
 
       const invoiceData = {
+        invoice_number: formData.invoice_number,
+        description: formData.description || undefined,
+        container_number: formData.container_number || undefined,
         amount_aed: parseFloat(formData.amount_aed),
-        conversion_rate: parseFloat(formData.conversion_rate),
-        agent: formData.agent,
         invoice_date: new Date().toISOString().split('T')[0],
         due_date: new Date().toISOString().split('T')[0],
-        note: formData.note || undefined,
       };
 
       const response = await apiService.createDubaiTransportInvoice(invoiceData);
@@ -202,10 +202,10 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
 
   const resetForm = () => {
     setFormData({
+      invoice_number: '',
+      description: '',
+      container_number: '',
       amount_aed: '',
-      conversion_rate: '',
-      agent: '',
-      note: '',
     });
   };
 
@@ -255,7 +255,9 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
         <View style={styles.invoiceHeader}>
           <View style={styles.invoiceInfo}>
             <Title style={[styles.invoiceNumber, { color: colors.onSurface }]}>{invoice.invoice_number}</Title>
-            <Paragraph style={[styles.invoiceAgent, { color: colors.onSurfaceVariant }]}>{invoice.agent}</Paragraph>
+            <Paragraph style={[styles.invoiceAgent, { color: colors.onSurfaceVariant }]}>
+              {invoice.container_number || invoice.description || '-'}
+            </Paragraph>
             <Paragraph style={[styles.invoiceDate, { color: colors.onSurfaceVariant }]}>{formatDate(invoice.invoice_date)}</Paragraph>
           </View>
           <View style={styles.invoiceAmount}>
@@ -270,11 +272,8 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
               {invoice.status.replace('_', ' ').toUpperCase()}
             </Chip>
             <Title style={[styles.amountText, { color: colors.onSurface }]}>
-              {formatAmount(invoice.amount_pkr)}
+              {formatAmount(invoice.amount_aed)}
             </Title>
-            <Paragraph style={[styles.aedAmount, { color: colors.onSurfaceVariant }]}>
-              {formatAED(invoice.amount_aed)}
-            </Paragraph>
           </View>
         </View>
         
@@ -501,47 +500,46 @@ const DubaiTransportInvoicesScreen = ({ navigation }: any) => {
           <Dialog.Title style={[styles.dialogTitle, { borderBottomColor: colors.outline, color: colors.onSurface }]}>Add New Dubai Transport Invoice</Dialog.Title>
           <Dialog.Content>
             <TextInput
+              label="Invoice Number *"
+              value={formData.invoice_number}
+              onChangeText={(text) => setFormData({ ...formData, invoice_number: text })}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
+            />
+
+            <TextInput
+              label="Container Number"
+              value={formData.container_number}
+              onChangeText={(text) => setFormData({ ...formData, container_number: text })}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
+            />
+
+            <TextInput
+              label="Description"
+              value={formData.description}
+              onChangeText={(text) => setFormData({ ...formData, description: text })}
+              multiline
+              numberOfLines={3}
+              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
+              textColor={colors.onSurface}
+              outlineColor={colors.outline}
+              activeOutlineColor={colors.primary}
+              placeholderTextColor={colors.onSurfaceVariant}
+            />
+
+            <TextInput
               label="Amount (AED) *"
               value={formData.amount_aed}
               onChangeText={(text) => setFormData({ ...formData, amount_aed: text })}
               keyboardType="numeric"
               style={[styles.dialogInput, { backgroundColor: colors.surface }]} 
-              textColor={colors.onSurface}
-              outlineColor={colors.outline}
-              activeOutlineColor={colors.primary}
-              placeholderTextColor={colors.onSurfaceVariant}
-            />
-            
-            <TextInput
-              label="Conversion Rate *"
-              value={formData.conversion_rate}
-              onChangeText={(text) => setFormData({ ...formData, conversion_rate: text })}
-              keyboardType="numeric"
-              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
-              textColor={colors.onSurface}
-              outlineColor={colors.outline}
-              activeOutlineColor={colors.primary}
-              placeholderTextColor={colors.onSurfaceVariant}
-            />
-            
-            <TextInput
-              label="Agent *"
-              value={formData.agent}
-              onChangeText={(text) => setFormData({ ...formData, agent: text })}
-              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
-              textColor={colors.onSurface}
-              outlineColor={colors.outline}
-              activeOutlineColor={colors.primary}
-              placeholderTextColor={colors.onSurfaceVariant}
-            />
-            
-            <TextInput
-              label="Note"
-              value={formData.note}
-              onChangeText={(text) => setFormData({ ...formData, note: text })}
-              multiline
-              numberOfLines={3}
-              style={[styles.dialogInput, { backgroundColor: colors.surface }]}
               textColor={colors.onSurface}
               outlineColor={colors.outline}
               activeOutlineColor={colors.primary}

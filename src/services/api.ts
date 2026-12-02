@@ -10,11 +10,23 @@ const API_BASE_URL = 'https://api.sijil-record.com/api';
 // const API_BASE_URL = 'http://10.0.2.2:8000/api'; // For Android emulator
 // const API_BASE_URL = 'http://localhost:8000/api'; // For iOS simulator
 
+export interface OrganizationSummary {
+  _id: string;
+  id?: string;
+  name: string;
+  slug?: string;
+  legalName?: string;
+  trn?: string;
+  status: 'active' | 'suspended';
+}
+
 export interface User {
   _id: string;
   name: string;
   email: string;
   role: string;
+  organizationId?: string | null;
+  organization?: OrganizationSummary | null;
 }
 
 export interface Customer {
@@ -64,15 +76,20 @@ export interface Sales {
 export interface FreightInvoice {
   _id: string;
   invoice_number: string;
-  amount_pkr: number;
-  conversion_rate: number;
+  description?: string;
+  container_number?: string;
   amount_aed: number;
-  agent: string;
+  conversion_rate: number;
+  amount_pkr: number;
+  paid_amount_aed?: number;
+  paid_amount_pkr?: number;
+  outstanding_amount_aed?: number;
+  outstanding_amount_pkr?: number;
   invoice_date: string;
+  due_date?: string;
   note?: string;
   status: 'unpaid' | 'partially_paid' | 'paid' | 'overdue';
-  total_paid: number;
-  outstanding_amount: number;
+  last_payment_date?: string;
   createdBy: string;
   updatedBy?: string;
   createdAt: string;
@@ -222,7 +239,7 @@ export interface ContainerStatementProduct {
   product: string;
   quantity: number;
   unitPrice: number;
-  amountWithoutVAT: number;
+  amount: number;
 }
 
 export interface ContainerStatementExpense {
@@ -250,6 +267,20 @@ export interface ApiResponse<T> {
   success: boolean;
   data?: T;
   message?: string;
+}
+
+export interface AuthResponse extends ApiResponse<User> {
+  organizationId?: string | null;
+  organization?: OrganizationSummary | null;
+}
+
+export interface LoginResponse {
+  success: boolean;
+  message?: string;
+  token?: string;
+  user?: User;
+  organizationId?: string | null;
+  organization?: OrganizationSummary | null;
 }
 
 export interface Supplier {
@@ -300,6 +331,8 @@ class ApiService {
         if (error.response?.status === 401) {
           await AsyncStorage.removeItem('token');
           await AsyncStorage.removeItem('user');
+          await AsyncStorage.removeItem('organizationId');
+          await AsyncStorage.removeItem('organization');
         }
         return Promise.reject(error);
       }
@@ -307,12 +340,12 @@ class ApiService {
   }
 
   // Auth endpoints
-  async login(credentials: LoginCredentials): Promise<{ success: boolean; message?: string; token?: string; user?: User }> {
+  async login(credentials: LoginCredentials): Promise<LoginResponse> {
     const response: AxiosResponse = await this.api.post('/auth/login', credentials);
     return response.data;
   }
 
-  async getCurrentUser(): Promise<ApiResponse<User>> {
+  async getCurrentUser(): Promise<AuthResponse> {
     const response: AxiosResponse = await this.api.get('/auth/me');
     return response.data;
   }
@@ -669,15 +702,17 @@ class ApiService {
   }
 
   async createFreightInvoice(invoiceData: {
-    amount_pkr: number;
+    invoice_number: string;
+    description?: string;
+    container_number?: string;
+    amount_aed: number;
     conversion_rate: number;
-    agent: string;
     invoice_date: string;
-    note?: string;
+    due_date?: string;
   }): Promise<ApiResponse<FreightInvoice>> {
     const payload = {
       ...invoiceData,
-      due_date: (invoiceData as any).due_date || invoiceData.invoice_date,
+      due_date: invoiceData.due_date || invoiceData.invoice_date,
     } as any;
     const response: AxiosResponse = await this.api.post('/freight-invoices', payload);
     return response.data;
